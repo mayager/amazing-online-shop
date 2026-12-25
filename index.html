@@ -1,0 +1,2484 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0d0718">
+<title>Amazing Online — Вход</title>
+<style>
+  :root {
+    --bg:#0a0612; --bg2:#120a1f; --card:rgba(26,16,42,0.72);
+    --border:rgba(190,140,255,0.18); --border-strong:rgba(210,160,255,0.45);
+    --purple:#b57bff; --bronze:#d4a24c; --bronze-light:#f0c674;
+    --text:#ece6f5; --muted:#9a8fb0;
+    --danger:#ff6b7a; --success:#4ade80;
+    --xmas-red:#ff4d6d; --xmas-green:#4ade80; --xmas-gold:#ffd700;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html { -webkit-text-size-adjust:100%; }
+  body {
+    background: radial-gradient(ellipse at 20% 0%, #1e1035 0%, transparent 55%),
+                radial-gradient(ellipse at 85% 100%, #2a1a10 0%, transparent 50%),
+                linear-gradient(160deg, var(--bg) 0%, var(--bg2) 100%);
+    color:var(--text);
+    font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,'Courier New',monospace;
+    min-height:100vh; min-height:100dvh;
+    display:flex; align-items:center; justify-content:center;
+    padding:20px;
+    padding-left:max(20px,env(safe-area-inset-left));
+    padding-right:max(20px,env(safe-area-inset-right));
+    padding-bottom:max(20px,env(safe-area-inset-bottom));
+    overflow-x:hidden; position:relative;
+  }
+  #snowCanvas { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:0; }
+
+  .garland { position:fixed; top:0; left:0; width:100%; height:26px; z-index:5; pointer-events:none;
+    display:flex; justify-content:space-around; align-items:flex-start; }
+  .garland .bulb { width:12px; height:12px; border-radius:50%; margin-top:4px; animation:bulbGlow 2.4s ease-in-out infinite; }
+  .garland .bulb:nth-child(odd)  { background:var(--xmas-red); box-shadow:0 0 12px var(--xmas-red); animation-delay:0.4s; }
+  .garland .bulb:nth-child(even) { background:var(--xmas-gold); box-shadow:0 0 12px var(--xmas-gold); animation-delay:1.2s; }
+  .garland .bulb:nth-child(3n)   { background:var(--xmas-green); box-shadow:0 0 12px var(--xmas-green); }
+  @keyframes bulbGlow { 0%,100%{opacity:.35;transform:scale(.85)} 50%{opacity:1;transform:scale(1.15)} }
+
+  .firework { position:fixed; width:6px; height:6px; border-radius:50%; pointer-events:none; z-index:1; animation:fireworkAnim 2.2s ease-out forwards; }
+  @keyframes fireworkAnim { 0%{opacity:1;transform:translate(0,0) scale(1)} 100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.2)} }
+
+  .glow-orb { position:fixed; border-radius:50%; filter:blur(90px); opacity:.35; pointer-events:none; z-index:0; animation:floatOrb 14s ease-in-out infinite; }
+  .orb-1 { width:340px;height:340px;top:-100px;left:-80px;background:#7c3aed; }
+  .orb-2 { width:300px;height:300px;bottom:-110px;right:-70px;background:#b8862f; animation-delay:-5s; }
+  .orb-3 { width:220px;height:220px;top:45%;right:10%;background:#ff4d6d; opacity:.15; animation-delay:-9s; }
+  @keyframes floatOrb { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(24px,-22px) scale(1.1)} }
+
+  .container { width:100%; max-width:480px; position:relative; z-index:2; }
+  .logo {
+    text-align:center; font-size:13px; font-weight:700; letter-spacing:8px;
+    margin-bottom:10px;
+    background:linear-gradient(120deg,#f0c674 0%,#ff4d6d 35%,#b57bff 70%,#4ade80 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter:drop-shadow(0 0 14px rgba(180,120,255,.45));
+    animation:logoShine 5s ease-in-out infinite;
+  }
+  @keyframes logoShine { 0%,100%{filter:drop-shadow(0 0 12px rgba(180,120,255,.35))} 50%{filter:drop-shadow(0 0 26px rgba(240,198,116,.65))} }
+  .tagline { text-align:center; font-size:11px; letter-spacing:7px; color:var(--bronze); text-transform:uppercase; margin-bottom:26px; opacity:.75; }
+
+  .card {
+    background:var(--card); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+    border:1px solid var(--border); border-radius:22px; padding:32px 28px;
+    box-shadow:0 24px 70px rgba(0,0,0,.75),0 0 0 1px rgba(240,198,116,.06) inset;
+    position:relative; overflow:hidden; animation:cardIn .6s cubic-bezier(.2,.8,.25,1);
+  }
+  .card::before {
+    content:''; position:absolute; inset:0; border-radius:22px; padding:1px;
+    background:linear-gradient(135deg,rgba(240,198,116,.5),rgba(181,123,255,.15),rgba(255,77,109,.4));
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor; mask-composite:exclude; pointer-events:none;
+  }
+  @keyframes cardIn { from{opacity:0;transform:translateY(24px) scale(.97)} to{opacity:1;transform:translateY(0) scale(1)} }
+
+  .step { display:none; }
+  .step.active { display:block; animation:fadeIn .4s cubic-bezier(.2,.8,.25,1); }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+  .step-title { font-size:20px; font-weight:700; margin-bottom:8px;
+    background:linear-gradient(90deg,#fff,#e9d9ff); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .step-desc { font-size:13px; color:var(--muted); margin-bottom:24px; line-height:1.6; }
+  .step-desc b { color:var(--bronze-light); font-weight:600; }
+
+  .tabs { display:flex; background:rgba(10,6,18,.7); border:1px solid var(--border); border-radius:14px; padding:5px; margin-bottom:24px; }
+  .tab { flex:1; padding:11px; text-align:center; font-size:14px; font-weight:500; color:var(--muted); cursor:pointer; border-radius:10px; transition:all .25s; user-select:none; }
+  .tab.active { color:#120a1f; background:linear-gradient(135deg,#f0c674,#d4a24c); box-shadow:0 6px 20px rgba(212,162,76,.35); }
+
+  .field { margin-bottom:18px; }
+  label { display:block; font-size:12px; color:var(--muted); margin-bottom:7px; letter-spacing:1.2px; text-transform:uppercase; }
+  input, select, textarea {
+    width:100%; padding:14px 15px; background:rgba(10,6,18,.85);
+    border:1px solid var(--border); border-radius:12px; color:#fff; font-size:16px;
+    outline:none; transition:all .25s; -webkit-appearance:none; appearance:none; font-family:inherit;
+  }
+  input::placeholder, textarea::placeholder { color:#5b5170; }
+  input:focus, select:focus, textarea:focus {
+    border-color:var(--purple); box-shadow:0 0 0 4px rgba(181,123,255,.18),0 0 24px rgba(181,123,255,.15);
+    background:rgba(16,10,28,.95);
+  }
+  input.invalid { border-color:var(--danger); box-shadow:0 0 0 4px rgba(255,107,122,.15); }
+  input.valid   { border-color:var(--success); }
+  input:disabled { opacity:.5; cursor:not-allowed; }
+  input[type=file] { padding:12px; font-size:13px; color:var(--muted); cursor:pointer; }
+  input[type=file]::file-selector-button {
+    background:linear-gradient(135deg,#f0c674,#d4a24c); color:#120a1f;
+    border:none; border-radius:8px; padding:8px 13px; font-weight:700; cursor:pointer; margin-right:10px; font-family:inherit; font-size:12px;
+  }
+
+  .hint { font-size:11px; color:var(--muted); margin-top:6px; }
+  .hint.error{color:var(--danger)} .hint.ok{color:var(--success)} .hint.admin{color:var(--bronze-light)}
+
+  .btn {
+    width:100%; padding:15px; background:linear-gradient(135deg,#f0c674,#d4a24c 60%,#a97a2e);
+    color:#120a1f; border:none; border-radius:12px; font-size:15px; font-weight:700;
+    cursor:pointer; transition:all .25s; margin-top:8px; min-height:52px;
+    touch-action:manipulation; -webkit-appearance:none; position:relative; overflow:hidden;
+    box-shadow:0 10px 30px rgba(212,162,76,.25);
+  }
+  .btn::before { content:''; position:absolute; top:0; left:-120%; width:70%; height:100%;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent); transform:skewX(-20deg); transition:left .6s; }
+  .btn:hover:not(:disabled)::before { left:140%; }
+  .btn:hover:not(:disabled) { transform:translateY(-2px); box-shadow:0 14px 40px rgba(212,162,76,.42); }
+  .btn:active:not(:disabled) { transform:scale(.98); }
+  .btn:disabled { opacity:.45; cursor:not-allowed; }
+  .btn.secondary { background:rgba(181,123,255,.08); color:#e6dcff; border:1px solid var(--border-strong); box-shadow:none; }
+  .btn.secondary:hover:not(:disabled) { background:rgba(181,123,255,.18); box-shadow:0 0 24px rgba(181,123,255,.2); }
+  .btn.danger { background:linear-gradient(135deg,#ff6b7a,#c93448); color:#fff; }
+  .btn.success { background:linear-gradient(135deg,#4ade80,#22a559); color:#052e14; }
+  .btn.warn { background:linear-gradient(135deg,#ffd700,#d4a24c); color:#120a1f; }
+  .btn.loading::after {
+    content:''; display:inline-block; width:14px; height:14px;
+    border:2px solid #120a1f; border-top-color:transparent; border-radius:50%;
+    margin-left:8px; animation:spin .7s linear infinite; vertical-align:middle;
+  }
+  @keyframes spin { to{transform:rotate(360deg)} }
+
+  .btn-link { background:transparent; color:var(--muted); border:none; font-size:13px; cursor:pointer; padding:8px; margin-top:10px; text-decoration:underline; text-underline-offset:3px; transition:color .2s; }
+  .btn-link:hover { color:var(--bronze-light); }
+
+  .msg { margin-top:16px; padding:13px 15px; border-radius:12px; font-size:13px; display:none; animation:slideIn .3s cubic-bezier(.2,.8,.25,1); line-height:1.5; }
+  @keyframes slideIn { from{opacity:0;transform:translateY(-8px)} to{opacity:1;transform:translateY(0)} }
+  .msg.show { display:block; }
+  .msg.success { background:rgba(74,222,128,.1); border:1px solid rgba(74,222,128,.35); color:#7ee8a0; }
+  .msg.error   { background:rgba(255,107,122,.1); border:1px solid rgba(255,107,122,.35); color:#ff8b97; }
+  .msg.info    { background:rgba(212,162,76,.1); border:1px solid rgba(212,162,76,.35); color:var(--bronze-light); }
+
+  .captcha-box { display:flex; align-items:center; gap:12px; margin-bottom:10px; }
+  #captchaCanvas { flex-shrink:0; border-radius:10px; border:1px solid var(--border); background:#0a0612; cursor:pointer; }
+  .captcha-refresh {
+    background:rgba(181,123,255,.1); border:1px solid var(--border-strong);
+    color:#e6dcff; width:44px; height:44px; border-radius:10px;
+    font-size:18px; cursor:pointer; transition:all .2s;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .captcha-refresh:hover { background:rgba(181,123,255,.2); transform:rotate(90deg); }
+
+  .panel { display:none; }
+  .panel.active { display:block; animation:fadeIn .4s cubic-bezier(.2,.8,.25,1); }
+
+  .user-badge { display:flex; align-items:center; justify-content:space-between; padding:15px; background:rgba(10,6,18,.75); border:1px solid var(--border); border-radius:14px; margin-bottom:18px; }
+  .user-info { font-size:13px; color:var(--muted); }
+  .user-info b { display:block; color:#fff; font-size:15px; margin-bottom:3px; word-break:break-all; }
+  .role-badge { padding:5px 11px; border-radius:8px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1px; flex-shrink:0; }
+  .role-player { background:rgba(181,123,255,.15); color:#d5b8ff; border:1px solid rgba(181,123,255,.4); }
+  .role-admin { background:linear-gradient(135deg,rgba(240,198,116,.25),rgba(212,162,76,.15)); color:var(--bronze-light); border:1px solid rgba(240,198,116,.5); box-shadow:0 0 18px rgba(240,198,116,.2); }
+  .role-moder { background:rgba(74,222,128,.15); color:#7ee8a0; border:1px solid rgba(74,222,128,.4); }
+  .role-banned { background:rgba(255,107,122,.15); color:#ff8b97; border:1px solid rgba(255,107,122,.4); }
+
+  .balance-box {
+    background:linear-gradient(135deg,rgba(240,198,116,.12) 0%,rgba(255,77,109,.08) 100%);
+    border:1px solid rgba(240,198,116,.32); border-radius:16px; padding:20px; margin-bottom:20px;
+    text-align:center; position:relative; overflow:hidden;
+  }
+  .balance-box::after {
+    content:''; position:absolute; inset:-50%;
+    background:conic-gradient(from 0deg,transparent,rgba(240,198,116,.12),transparent 30%);
+    animation:rotateGlow 6s linear infinite; pointer-events:none;
+  }
+  @keyframes rotateGlow { to{transform:rotate(360deg)} }
+  .balance-label { font-size:11px; color:var(--muted); letter-spacing:3px; text-transform:uppercase; position:relative; z-index:1; }
+  .balance-value { font-size:30px; font-weight:800; margin-top:6px;
+    background:linear-gradient(90deg,#f0c674,#fff2cc,#d4a24c); -webkit-background-clip:text; background-clip:text; color:transparent;
+    position:relative; z-index:1; }
+
+  .menu-grid { display:grid; grid-template-columns:1fr 1fr; gap:11px; }
+  .menu-item {
+    background:rgba(10,6,18,.7); border:1px solid var(--border); border-radius:14px; padding:17px 12px;
+    cursor:pointer; transition:all .25s cubic-bezier(.2,.8,.25,1); text-align:center; position:relative; overflow:hidden;
+  }
+  .menu-item::before { content:''; position:absolute; inset:0; background:linear-gradient(135deg,rgba(240,198,116,.12),transparent 60%); opacity:0; transition:opacity .25s; }
+  .menu-item:hover { border-color:var(--bronze); transform:translateY(-3px); box-shadow:0 12px 30px rgba(0,0,0,.5),0 0 24px rgba(240,198,116,.18); }
+  .menu-item:hover::before { opacity:1; }
+  .menu-item .icon { font-size:27px; margin-bottom:7px; display:block; position:relative; z-index:1; filter:drop-shadow(0 0 8px rgba(240,198,116,.3)); }
+  .menu-item .name { font-size:13px; color:#fff; font-weight:600; position:relative; z-index:1; }
+  .menu-item .sub  { font-size:10px; color:var(--muted); margin-top:3px; position:relative; z-index:1; }
+  .menu-item .badge-count {
+    display:inline-block; min-width:18px; height:18px; line-height:18px;
+    background:linear-gradient(135deg,#ff6b7a,#d13a52); color:#fff; border-radius:9px;
+    font-size:10px; font-weight:700; padding:0 5px; margin-left:4px; box-shadow:0 0 10px rgba(255,107,122,.5);
+  }
+
+  .section-title { font-size:12px; color:var(--bronze); text-transform:uppercase; letter-spacing:2.5px; margin:22px 0 12px; display:flex; align-items:center; gap:10px; }
+  .section-title::after { content:''; flex:1; height:1px; background:linear-gradient(90deg,rgba(240,198,116,.5),transparent); }
+
+  .card-box { background:rgba(10,6,18,.7); border:1px solid var(--border); border-radius:14px; padding:15px; margin-bottom:11px; transition:border-color .2s; }
+  .card-box:hover { border-color:var(--border-strong); }
+  .card-box-title { color:#fff; font-size:14px; font-weight:600; margin-bottom:5px; }
+  .card-box-desc { color:var(--muted); font-size:12px; line-height:1.55; }
+
+  .card-requisites {
+    background:linear-gradient(135deg,rgba(240,198,116,.1),rgba(181,123,255,.06));
+    border:1px solid rgba(240,198,116,.3); border-radius:16px; padding:18px; margin:16px 0;
+  }
+  .requisite-row { display:flex; justify-content:space-between; align-items:center; padding:9px 0; border-bottom:1px solid rgba(255,255,255,.06); gap:10px; }
+  .requisite-row:last-child { border-bottom:none; }
+  .requisite-label { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; }
+  .requisite-value { font-size:15px; color:#fff; font-weight:600; font-family:'Courier New',monospace; display:flex; align-items:center; gap:8px; word-break:break-all; text-align:right; }
+  .copy-btn { background:rgba(240,198,116,.12); color:var(--bronze-light); border:1px solid rgba(240,198,116,.35); border-radius:6px; padding:4px 9px; font-size:10px; cursor:pointer; font-family:inherit; transition:all .2s; }
+  .copy-btn:hover { background:rgba(240,198,116,.22); }
+
+  .quick-amounts { display:grid; grid-template-columns:repeat(4,1fr); gap:7px; margin-bottom:12px; }
+  .quick-amount { background:rgba(10,6,18,.7); border:1px solid var(--border); border-radius:10px; padding:11px 4px; text-align:center; font-size:12px; color:#fff; cursor:pointer; transition:all .2s; }
+  .quick-amount:hover { border-color:var(--bronze); background:rgba(240,198,116,.1); transform:translateY(-2px); }
+
+  .request-item { background:rgba(10,6,18,.7); border:1px solid var(--border); border-radius:14px; padding:15px; margin-bottom:11px; }
+  .request-item.pending { border-color:rgba(240,198,116,.45); box-shadow:0 0 18px rgba(240,198,116,.08); }
+  .request-item.approved { border-color:rgba(74,222,128,.35); }
+  .request-item.rejected { border-color:rgba(255,107,122,.35); opacity:.65; }
+  .request-actions { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+  .request-actions .btn { padding:9px 12px; min-height:38px; font-size:12px; margin:0; flex:1; min-width:90px; }
+
+  .admin-form textarea { width:100%; min-height:110px; padding:13px; background:rgba(10,6,18,.85); border:1px solid var(--border); border-radius:12px; color:#fff; font-size:14px; font-family:'Courier New',monospace; resize:vertical; outline:none; transition:all .25s; }
+
+  .id-box { background:linear-gradient(135deg,rgba(181,123,255,.14),rgba(240,198,116,.08)); border:1px solid rgba(210,160,255,.35); border-radius:16px; padding:18px; text-align:center; margin-bottom:16px; }
+  .id-label { font-size:11px; color:var(--muted); letter-spacing:3px; text-transform:uppercase; }
+  .id-value { font-family:'Courier New',monospace; font-size:26px; font-weight:800; color:var(--bronze-light); margin-top:6px; letter-spacing:2px; text-shadow:0 0 18px rgba(240,198,116,.45); }
+
+  .casino-wheel { width:150px; height:150px; margin:16px auto; border-radius:50%;
+    background:conic-gradient(from 0deg,#f0c674,#ff4d6d,#f0c674,#b57bff,#f0c674);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 0 40px rgba(240,198,116,.35),inset 0 0 30px rgba(0,0,0,.5);
+    font-size:34px; font-weight:800; color:#120a1f; transition:transform .1s; }
+  .casino-wheel.spinning { animation:spinWheel 1.2s cubic-bezier(.2,.8,.25,1); }
+  @keyframes spinWheel { from{transform:rotate(0deg) scale(1)} to{transform:rotate(720deg) scale(1)} }
+
+  .tree { text-align:center; font-size:44px; line-height:1; margin:10px 0 16px;
+    filter:drop-shadow(0 0 14px rgba(255,77,109,.6)); animation:treeBounce 3s ease-in-out infinite; }
+  @keyframes treeBounce { 0%,100%{transform:translateY(0) rotate(-2deg)} 50%{transform:translateY(-6px) rotate(2deg)} }
+
+  .footer { text-align:center; margin-top:22px; font-size:11px; color:#4e4560; letter-spacing:3px; }
+  .bg-code { position:fixed; inset:0; pointer-events:none; opacity:.025; font-family:'Courier New',monospace; font-size:13px; color:#c9a8ff; overflow:hidden; z-index:0; white-space:pre; padding:20px; line-height:1.7; }
+  .preview-png { display:block; max-width:100%; max-height:160px; margin:10px auto 0; border-radius:10px; border:1px solid var(--border); }
+  .qr-preview { display:block; max-width:200px; max-height:200px; margin:10px auto 0; border-radius:12px; border:1px solid var(--border); background:#fff; padding:6px; }
+
+  #drawerOverlay { position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:70; opacity:0; pointer-events:none; transition:opacity .3s; }
+  #drawerOverlay.open { opacity:1; pointer-events:auto; }
+  #drawer {
+    position:fixed; top:0; left:0; height:100%; width:min(300px,82vw);
+    background:rgba(18,10,31,.97); backdrop-filter:blur(20px);
+    border-right:1px solid rgba(240,198,116,.35);
+    z-index:80; transform:translateX(-100%);
+    transition:transform .35s cubic-bezier(.2,.8,.25,1);
+    overflow-y:auto; padding:24px 18px;
+    padding-top:max(24px,env(safe-area-inset-top));
+    box-shadow:20px 0 60px rgba(0,0,0,.6);
+  }
+  #drawer.open { transform:translateX(0); }
+  .drawer-bg-text {
+    position:absolute; inset:0; pointer-events:none; z-index:-1; overflow:hidden;
+    display:flex; align-items:center; justify-content:center;
+    opacity:.04; font-size:64px; font-weight:900; letter-spacing:8px;
+    color:#c9a8ff; white-space:nowrap; transform:rotate(-25deg); text-transform:uppercase;
+  }
+  .drawer-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; padding-bottom:12px; border-bottom:1px solid rgba(240,198,116,.3); }
+  .drawer-title { font-size:15px; font-weight:700; letter-spacing:2px;
+    background:linear-gradient(90deg,#f0c674,#b57bff); -webkit-background-clip:text; background-clip:text; color:transparent; text-transform:uppercase; }
+  .drawer-close { background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.15); color:#fff; width:32px; height:32px; border-radius:9px; cursor:pointer; font-size:17px; display:flex; align-items:center; justify-content:center; transition:all .2s; }
+  .drawer-close:hover { background:rgba(255,77,109,.2); border-color:rgba(255,77,109,.5); }
+  .drawer-user { display:flex; align-items:center; gap:10px; padding:12px; background:rgba(10,6,18,.7); border:1px solid var(--border); border-radius:12px; margin-bottom:16px; }
+  .drawer-user-avatar { width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:20px; background:linear-gradient(135deg,#f0c674,#b57bff); flex-shrink:0; }
+  .drawer-user-info { min-width:0; flex:1; }
+  .drawer-user-info b { color:#fff; font-size:13px; display:block; word-break:break-all; }
+  .drawer-user-info span { color:var(--muted); font-size:11px; }
+  .drawer-item { display:flex; align-items:center; gap:12px; padding:13px 12px; background:rgba(10,6,18,.6); border:1px solid var(--border); border-radius:12px; margin-bottom:8px; cursor:pointer; transition:all .2s; }
+  .drawer-item:hover { border-color:var(--bronze); background:rgba(240,198,116,.08); transform:translateX(3px); }
+  .drawer-item .di-icon { font-size:20px; flex-shrink:0; }
+  .drawer-item .di-name { color:#fff; font-size:13px; font-weight:600; }
+  .drawer-item .di-sub { color:var(--muted); font-size:10px; margin-top:2px; }
+  .drawer-section { font-size:10px; color:var(--bronze); text-transform:uppercase; letter-spacing:2px; margin:16px 0 8px; }
+
+  #menuBtn {
+    position:fixed; top:max(30px,env(safe-area-inset-top)); left:14px; z-index:65;
+    width:44px; height:44px; border-radius:12px;
+    background:rgba(18,10,31,.85); backdrop-filter:blur(10px);
+    border:1px solid rgba(240,198,116,.4);
+    color:#f0c674; font-size:20px; cursor:pointer;
+    display:none; align-items:center; justify-content:center;
+    box-shadow:0 8px 24px rgba(0,0,0,.5); transition:all .2s;
+  }
+  #menuBtn:hover { background:rgba(240,198,116,.15); transform:scale(1.05); }
+  #menuBtn.visible { display:flex; }
+
+  #swipeZone {
+    position:fixed; top:50%; left:0; transform:translateY(-50%);
+    width:16px; height:90px; z-index:64;
+    background:linear-gradient(90deg,rgba(240,198,116,.5),transparent);
+    border-radius:0 10px 10px 0; cursor:pointer;
+    opacity:.55; transition:opacity .2s;
+  }
+  #swipeZone:hover { opacity:1; }
+  #swipeZone::after { content:'›'; position:absolute; left:3px; top:50%; transform:translateY(-50%); color:#120a1f; font-size:22px; font-weight:700; }
+
+  @media (max-width:600px) {
+    body { padding:16px; align-items:flex-start; padding-top:max(60px,env(safe-area-inset-top)); }
+    .logo { font-size:11px; letter-spacing:4px; margin-bottom:12px; }
+    .tagline { font-size:10px; letter-spacing:4px; margin-bottom:20px; }
+    .card { padding:24px 18px; border-radius:18px; }
+    input, select, textarea { padding:15px 16px; min-height:52px; border-radius:12px; }
+    .btn { padding:16px; font-size:16px; min-height:54px; border-radius:12px; }
+    .menu-grid { gap:9px; }
+    .menu-item { padding:15px 10px; }
+    .menu-item .icon { font-size:23px; }
+    .balance-value { font-size:26px; }
+    .garland .bulb { width:9px; height:9px; }
+  }
+  @media (max-width:360px) {
+    .logo { font-size:9px; letter-spacing:3px; }
+    .card { padding:18px 14px; }
+    .quick-amounts { grid-template-columns:repeat(2,1fr); }
+  }
+  @media (max-height:500px) and (orientation:landscape) {
+    body { align-items:flex-start; padding-top:16px; }
+    .logo, .tagline { display:none; }
+    .card { padding:18px; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    * { animation-duration:0.01ms !important; transition-duration:0.01ms !important; }
+  }
+  input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus {
+    -webkit-box-shadow:0 0 0 1000px #120a1f inset;
+    -webkit-text-fill-color:#fff;
+    transition:background-color 5000s ease-in-out 0s;
+  }
+</style>
+</head>
+<body>
+
+<div class="garland" id="garland"></div>
+<canvas id="snowCanvas"></canvas>
+<div class="glow-orb orb-1"></div>
+<div class="glow-orb orb-2"></div>
+<div class="glow-orb orb-3"></div>
+<div class="bg-code" id="bgCode"></div>
+
+<button id="menuBtn">☰</button>
+<div id="swipeZone"></div>
+
+<div id="drawerOverlay"></div>
+<div id="drawer">
+  <div class="drawer-bg-text">AMAZING<br>ONLINE</div>
+  <div class="drawer-header">
+    <div class="drawer-title">Amazing Online</div>
+    <button class="drawer-close" id="drawerClose">✕</button>
+  </div>
+
+  <div class="drawer-user">
+    <div class="drawer-user-avatar" id="drawerAvatar">🎮</div>
+    <div class="drawer-user-info">
+      <b id="drawerNick">—</b>
+      <span id="drawerRole">—</span>
+    </div>
+  </div>
+
+  <div class="drawer-section">Разделы</div>
+
+  <div class="drawer-item" data-drawer="home">
+    <span class="di-icon">🏠</span>
+    <div><div class="di-name">Главная</div><div class="di-sub">AHK / Сборки / Подсказки</div></div>
+  </div>
+  <div class="drawer-item" data-drawer="profile">
+    <span class="di-icon">👤</span>
+    <div><div class="di-name">Профиль</div><div class="di-sub">ID · ник · пароль · купленное</div></div>
+  </div>
+  <div class="drawer-item" data-drawer="topup">
+    <span class="di-icon">💳</span>
+    <div><div class="di-name">Пополнить</div><div class="di-sub">QR / DonationAlerts / VK Pay</div></div>
+  </div>
+  <div class="drawer-item" data-drawer="daily">
+    <span class="di-icon">🎰</span>
+    <div><div class="di-name">Ежедневка</div><div class="di-sub">Казино 10–100 ₽</div></div>
+  </div>
+  <div class="drawer-item" data-drawer="faction">
+    <span class="di-icon">⚔️</span>
+    <div><div class="di-name">Фракции</div><div class="di-sub">ППС / ДПС / ЕСС / ФСИН</div></div>
+  </div>
+  <div class="drawer-item" data-drawer="support">
+    <span class="di-icon">🆘</span>
+    <div><div class="di-name">Поддержка</div><div class="di-sub">Написать персоналу</div></div>
+  </div>
+  <div class="drawer-item" data-drawer="my-support">
+    <span class="di-icon">💬</span>
+    <div><div class="di-name">Мои обращения</div><div class="di-sub">Ответы и статусы</div></div>
+  </div>
+  <div class="drawer-item" data-drawer="myrequests">
+    <span class="di-icon">📋</span>
+    <div><div class="di-name">Мои заявки</div><div class="di-sub">История пополнений</div></div>
+  </div>
+
+  <div class="drawer-section" id="staffDrawerSection" style="display:none;">Персонал</div>
+  <div class="drawer-item staff-drawer" data-drawer="support-inbox" style="display:none;">
+    <span class="di-icon">📨</span>
+    <div><div class="di-name">Тикеты <span class="badge-count" id="supportBadge" style="display:none;">0</span></div><div class="di-sub">Обращения игроков</div></div>
+  </div>
+  <div class="drawer-item staff-drawer" data-drawer="requests" style="display:none;">
+    <span class="di-icon">💳</span>
+    <div><div class="di-name">Заявки <span class="badge-count" id="requestsBadge" style="display:none;">0</span></div><div class="di-sub">Пополнения</div></div>
+  </div>
+  <div class="drawer-item staff-drawer" data-drawer="upload-build" style="display:none;">
+    <span class="di-icon">📦</span>
+    <div><div class="di-name">Загрузить сборку</div><div class="di-sub">ZIP + цена</div></div>
+  </div>
+  <div class="drawer-item staff-drawer" data-drawer="upload-ahk" style="display:none;">
+    <span class="di-icon">📝</span>
+    <div><div class="di-name">Загрузить AHK</div><div class="di-sub">PNG / код + цена</div></div>
+  </div>
+  <div class="drawer-item staff-drawer" data-drawer="upload-hint" style="display:none;">
+    <span class="di-icon">💡</span>
+    <div><div class="di-name">Загрузить подсказку</div><div class="di-sub">PNG + цена</div></div>
+  </div>
+  <div class="drawer-item staff-drawer" data-drawer="card-settings" style="display:none;">
+    <span class="di-icon">🏦</span>
+    <div><div class="di-name">Реквизиты / QR</div><div class="di-sub">Только админ + пароль</div></div>
+  </div>
+  <div class="drawer-item staff-drawer" data-drawer="users" style="display:none;">
+    <span class="di-icon">👥</span>
+    <div><div class="di-name">Пользователи</div><div class="di-sub">Бан / роли</div></div>
+  </div>
+  <div class="drawer-item staff-drawer" data-drawer="balance-manage" id="balanceManageItem" style="display:none;">
+    <span class="di-icon">💰</span>
+    <div><div class="di-name">Баланс</div><div class="di-sub">Только админ</div></div>
+  </div>
+  <div class="drawer-item staff-drawer" data-drawer="staff-manage" id="staffManageItem" style="display:none;">
+    <span class="di-icon">👑</span>
+    <div><div class="di-name">Модераторы</div><div class="di-sub">Только админ</div></div>
+  </div>
+
+  <div class="drawer-item" data-drawer="logout" style="margin-top:16px; border-color:rgba(255,107,122,.4);">
+    <span class="di-icon">🚪</span>
+    <div><div class="di-name" style="color:#ff8b97;">Выйти</div><div class="di-sub">Закрыть сессию</div></div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="logo">AMAZING ONLINE</div>
+  <div class="tagline">❄ Auth · 2026 ❄</div>
+
+  <div class="card">
+
+    <div class="step active" id="stepAuth">
+      <div class="tabs">
+        <div class="tab active" data-tab="login">Вход</div>
+        <div class="tab" data-tab="register">Регистрация</div>
+      </div>
+      <div class="step-title" id="authTitle">Вход</div>
+      <div class="step-desc" id="authDesc">Введи <b>логин и пароль</b>. Затем подтверди капчу.</div>
+
+      <div class="field">
+        <label for="loginField">Логин</label>
+        <input type="text" id="loginField" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="Твой логин">
+        <div class="hint" id="loginHint"></div>
+      </div>
+
+      <div class="field">
+        <label for="passField">Пароль</label>
+        <input type="password" id="passField" autocomplete="current-password" placeholder="••••••••">
+        <div class="hint" id="passHint"></div>
+      </div>
+
+      <div id="registerExtra" style="display:none;">
+        <div class="field">
+          <label for="nickField">Ник</label>
+          <input type="text" id="nickField" autocomplete="off" placeholder="Твой ник">
+          <div class="hint" id="nickHint"></div>
+        </div>
+        <div class="field">
+          <label for="emailField">Почта</label>
+          <input type="email" id="emailField" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="you@amazing.online">
+          <div class="hint" id="emailHint"></div>
+        </div>
+        <div class="field" id="adminCodeWrap">
+          <label for="adminCode">Код админа (если есть)</label>
+          <input type="text" id="adminCode" placeholder="Введи код" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <div class="hint" id="adminCodeHint">Оставь пустым для входа как игрок</div>
+        </div>
+      </div>
+
+      <button type="button" class="btn" id="authBtn">Войти</button>
+      <div class="msg" id="authMsg"></div>
+    </div>
+
+    <div class="step" id="stepCaptcha">
+      <div class="step-title">Проверка</div>
+      <div class="step-desc">Введи код с картинки, чтобы продолжить.</div>
+      <div class="captcha-box">
+        <canvas id="captchaCanvas" width="180" height="60"></canvas>
+        <button class="captcha-refresh" id="captchaRefresh" title="Обновить">↻</button>
+      </div>
+      <div class="field">
+        <label for="captchaInput">Код с картинки</label>
+        <input type="text" id="captchaInput" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Введи код">
+        <div class="hint" id="captchaHint"></div>
+      </div>
+      <button type="button" class="btn" id="captchaBtn">Подтвердить</button>
+      <div class="msg" id="captchaMsg"></div>
+      <button type="button" class="btn-link" id="backToAuth" style="width:100%;text-align:center;">← Назад</button>
+    </div>
+
+    <div class="panel" id="panelMenu">
+      <div class="user-badge">
+        <div class="user-info">
+          <b id="userNick">—</b>
+          <span id="userRoleText">—</span>
+        </div>
+        <span class="role-badge" id="roleBadge">PLAYER</span>
+      </div>
+      <div class="balance-box">
+        <div class="balance-label">Баланс</div>
+        <div class="balance-value" id="balanceValue">0 ₽</div>
+      </div>
+      <div class="tree">🎄</div>
+      <div class="section-title">🎮 Быстрые действия</div>
+      <div class="menu-grid">
+        <div class="menu-item" data-action="profile"><span class="icon">👤</span><div class="name">Профиль</div><div class="sub">ID + купленное</div></div>
+        <div class="menu-item" data-action="topup"><span class="icon">💳</span><div class="name">Пополнить</div><div class="sub">QR / DA / VK Pay</div></div>
+        <div class="menu-item" data-action="daily"><span class="icon">🎰</span><div class="name">Ежедневка</div><div class="sub">Казино 10–100 ₽</div></div>
+        <div class="menu-item" data-action="faction"><span class="icon">⚔️</span><div class="name">Фракции</div><div class="sub">ППС/ДПС/ЕСС/ФСИН</div></div>
+        <div class="menu-item" data-action="home"><span class="icon">🏠</span><div class="name">Главная</div><div class="sub">AHK / Сборки / Подсказки</div></div>
+        <div class="menu-item" data-action="my-support"><span class="icon">💬</span><div class="name">Мои обращения</div><div class="sub">Ответы персонала</div></div>
+      </div>
+      <button type="button" class="btn secondary" id="openDrawerBtn" style="margin-top:20px;">☰ Открыть меню</button>
+    </div>
+
+    <div class="panel" id="panelContent">
+      <div class="step-title" id="contentTitle">—</div>
+      <div class="step-desc" id="contentDesc">—</div>
+      <div id="contentBody"></div>
+      <button type="button" class="btn secondary" id="backToMenu" style="margin-top:20px;">← Назад</button>
+    </div>
+  </div>
+
+  <div class="footer">🎄 © AMAZING ONLINE · 2026 🎄</div>
+</div>
+
+<script>
+// ============================================
+//  ГИРЛЯНДА
+// ============================================
+(function initGarland() {
+  const garland = document.getElementById('garland');
+  const count = Math.max(20, Math.floor(window.innerWidth / 28));
+  for (let i = 0; i < count; i++) {
+    const b = document.createElement('div'); b.className = 'bulb'; garland.appendChild(b);
+  }
+})();
+
+// ============================================
+//  СНЕЖИНКИ + САЛЮТЫ
+// ============================================
+(function initSnow() {
+  const canvas = document.getElementById('snowCanvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, flakes = [];
+  const COUNT = window.innerWidth < 600 ? 45 : 85;
+  function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+  function makeFlake() {
+    const colors = ['rgba(240,198,116,', 'rgba(200,160,255,', 'rgba(255,255,255,'];
+    return {
+      x: Math.random()*W, y: Math.random()*H, r: Math.random()*2.4+0.6,
+      speedY: Math.random()*0.7+0.3, speedX: Math.random()*0.5-0.25,
+      opacity: Math.random()*0.6+0.25, color: colors[Math.floor(Math.random()*colors.length)],
+      phase: Math.random()*Math.PI*2, isStar: Math.random() > 0.85,
+    };
+  }
+  function draw() {
+    ctx.clearRect(0,0,W,H);
+    for (const f of flakes) {
+      f.y += f.speedY; f.x += f.speedX + Math.sin(f.phase)*0.3; f.phase += 0.015;
+      if (f.y > H+5) { f.y = -5; f.x = Math.random()*W; }
+      if (f.x > W+5) f.x = -5;
+      if (f.x < -5) f.x = W+5;
+      const color = f.color + f.opacity + ')';
+      ctx.fillStyle = color; ctx.shadowBlur = 10; ctx.shadowColor = color;
+      if (f.isStar) {
+        ctx.beginPath();
+        const spikes = 5, outer = f.r*2.2, inner = f.r*0.9;
+        let rot = Math.PI/2*3; const step = Math.PI/spikes;
+        ctx.moveTo(f.x, f.y-outer);
+        for (let i = 0; i < spikes; i++) {
+          ctx.lineTo(f.x+Math.cos(rot)*outer, f.y+Math.sin(rot)*outer); rot += step;
+          ctx.lineTo(f.x+Math.cos(rot)*inner, f.y+Math.sin(rot)*inner); rot += step;
+        }
+        ctx.closePath(); ctx.fill();
+      } else { ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI*2); ctx.fill(); }
+      ctx.shadowBlur = 0;
+    }
+    requestAnimationFrame(draw);
+  }
+  resize(); flakes = Array.from({ length: COUNT }, makeFlake);
+  window.addEventListener('resize', resize); draw();
+
+  function spawnFirework() {
+    const cx = Math.random()*window.innerWidth, cy = Math.random()*window.innerHeight*0.5+60;
+    const colors = ['#ff4d6d','#ffd700','#4ade80','#b57bff','#f0c674'];
+    const color = colors[Math.floor(Math.random()*colors.length)];
+    const parts = 18;
+    for (let i = 0; i < parts; i++) {
+      const angle = (Math.PI*2*i)/parts, dist = 60+Math.random()*70;
+      const el = document.createElement('div');
+      el.className = 'firework';
+      el.style.left = cx+'px'; el.style.top = cy+'px';
+      el.style.background = color; el.style.boxShadow = `0 0 12px ${color}`;
+      el.style.setProperty('--dx', Math.cos(angle)*dist+'px');
+      el.style.setProperty('--dy', Math.sin(angle)*dist+'px');
+      document.body.appendChild(el); setTimeout(() => el.remove(), 2300);
+    }
+  }
+  setInterval(() => { if (!document.hidden) spawnFirework(); }, 3500);
+})();
+
+// ============================================
+//  ХРАНИЛИЩЕ: localStorage + cookie + fingerprint + облако (опционально)
+// ============================================
+const DEVICE_KEY = (() => {
+  // fingerprint браузера + cookie-ключ
+  function cookieGet(name) {
+    const m = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+    return m ? decodeURIComponent(m[1]) : null;
+  }
+  function cookieSet(name, val, days = 365) {
+    const d = new Date(Date.now() + days*86400000);
+    document.cookie = `${name}=${encodeURIComponent(val)}; expires=${d.toUTCString()}; path=/; SameSite=Lax`;
+  }
+  let dev = cookieGet('ao_dev');
+  if (!dev) {
+    // fingerprint: UA + язык + экран + tz + canvas
+    const fp = [
+      navigator.userAgent, navigator.language,
+      screen.width + 'x' + screen.height + 'x' + screen.colorDepth,
+      Intl.DateTimeFormat().resolvedOptions().timeZone || '',
+      navigator.hardwareConcurrency || 0,
+    ].join('|');
+    let hash = 0;
+    for (let i = 0; i < fp.length; i++) hash = ((hash << 5) - hash) + fp.charCodeAt(i) | 0;
+    dev = 'dev_' + Math.abs(hash).toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+    cookieSet('ao_dev', dev);
+  }
+  return dev;
+})();
+
+// Облачная синхронизация (JSONBin) — опционально, если вписать ключ
+const CLOUD_SYNC = {
+  enabled: false, // true — включить
+  binKey: '',     // X-Master-Key из jsonbin.io
+  binId: '',      // ID корзины (если есть), либо создаётся
+  api: 'https://api.jsonbin.io/v3/b',
+};
+
+const SafeStorage = (() => {
+  const memory = {};
+  let available = false;
+  try {
+    if (typeof localStorage !== 'undefined' && localStorage !== null) {
+      const test = '__ao_test__';
+      localStorage.setItem(test, '1');
+      localStorage.removeItem(test);
+      available = true;
+    }
+  } catch (e) { available = false; }
+
+  return {
+    available,
+    getItem(key) {
+      try { if (available) return localStorage.getItem(key); } catch (e) {}
+      return Object.prototype.hasOwnProperty.call(memory, key) ? memory[key] : null;
+    },
+    setItem(key, value) {
+      try { if (available) { localStorage.setItem(key, String(value)); return; } } catch (e) {}
+      memory[key] = String(value);
+    },
+    removeItem(key) {
+      try { if (available) { localStorage.removeItem(key); return; } } catch (e) {}
+      delete memory[key];
+    },
+  };
+})();
+
+// Ключ пространства: общий для одного устройства/браузера
+// (Все данные у одного юзера лежат под префиксом, чтобы «переезжать» между браузерами было проще,
+//  но localStorage всё равно раздельный по браузерам. Ниже — попытка подтянуть облако по dev-ключу.)
+async function pullFromCloud() {
+  if (!CLOUD_SYNC.enabled || !CLOUD_SYNC.binKey || !CLOUD_SYNC.binId) return;
+  try {
+    const res = await fetch(`${CLOUD_SYNC.api}/${CLOUD_SYNC.binId}/latest`, {
+      headers: { 'X-Master-Key': CLOUD_SYNC.binKey },
+    });
+    const data = await res.json();
+    if (data && data.record) {
+      const rec = data.record;
+      if (rec[DEVICE_KEY]) {
+        for (const k of Object.keys(rec[DEVICE_KEY])) {
+          SafeStorage.setItem(k, rec[DEVICE_KEY][k]);
+        }
+      }
+    }
+  } catch (e) { console.warn('Cloud pull failed:', e); }
+}
+async function pushToCloud() {
+  if (!CLOUD_SYNC.enabled || !CLOUD_SYNC.binKey || !CLOUD_SYNC.binId) return;
+  try {
+    const bundle = {};
+    // забираем все ключи ao_*
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('ao_')) bundle[k] = localStorage.getItem(k);
+    }
+    const res = await fetch(`${CLOUD_SYNC.api}/${CLOUD_SYNC.binId}`, {
+      headers: { 'Content-Type': 'application/json', 'X-Master-Key': CLOUD_SYNC.binKey },
+    });
+    let existing = {};
+    try { const j = await res.json(); existing = j.record || {}; } catch (e) {}
+    existing[DEVICE_KEY] = bundle;
+    await fetch(`${CLOUD_SYNC.api}/${CLOUD_SYNC.binId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'X-Master-Key': CLOUD_SYNC.binKey },
+      body: JSON.stringify(existing),
+    });
+  } catch (e) { console.warn('Cloud push failed:', e); }
+}
+
+// ============================================
+//  КОНФИГ
+// ============================================
+const ADMIN_SECRET = "Aspo92jd7:";
+
+// ============================================
+//  РЕКВИЗИТЫ (QR + ссылки)
+// ============================================
+const DEFAULT_PAY = {
+  qrImage: "", qrLabel: "QR-код для перевода",
+  daLink: "", vkLink: "",
+  note: "После перевода нажми «Я перевёл» — админ проверит и зачислит баланс.",
+};
+function getPay() {
+  try { return JSON.parse(SafeStorage.getItem('ao_pay') || JSON.stringify(DEFAULT_PAY)); }
+  catch { return { ...DEFAULT_PAY }; }
+}
+function savePay(p) { SafeStorage.setItem('ao_pay', JSON.stringify(p)); }
+
+// ============================================
+//  СОСТОЯНИЕ
+// ============================================
+let currentLogin = '';
+let currentEmail = '';
+let pendingRole  = 'player';
+let pendingNick  = '';
+let pendingPass  = '';
+let isLoginFlow  = true;
+let currentUser  = null;
+let authBusy     = false;
+let captchaBusy  = false;
+let captchaCode  = '';
+
+const bgCode = `-- Amazing Online · XMAS
+while true do tick() end`;
+document.getElementById('bgCode').textContent = bgCode.repeat(15);
+
+const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const $ = id => document.getElementById(id);
+
+function showStep(id) {
+  document.querySelectorAll('.step, .panel').forEach(s => s.classList.remove('active'));
+  const el = $(id); if (el) el.classList.add('active');
+}
+function showMsg(el, text, type) {
+  if (!el) return;
+  el.textContent = text; el.className = 'msg show ' + type;
+  clearTimeout(el._t);
+  el._t = setTimeout(() => { el.className = 'msg'; }, 5000);
+}
+function generateStaffCode(prefix) { return prefix + '-' + Math.floor(100000 + Math.random() * 900000); }
+function setHint(el, text, type) {
+  if (!el) return;
+  el.textContent = text; el.className = 'hint' + (type ? ' ' + type : '');
+}
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+function genId() { return 'AO-' + Math.floor(100000 + Math.random() * 900000); }
+function roleLabel(role) {
+  return role === 'admin' ? 'Администратор' : role === 'moder' ? 'Модератор' : 'Игрок';
+}
+
+// ============================================
+//  STORAGE
+// ============================================
+function getUsers()   { try { return JSON.parse(SafeStorage.getItem('ao_users') || '{}'); } catch { return {}; } }
+function saveUsers(u) { SafeStorage.setItem('ao_users', JSON.stringify(u)); }
+function getLogins()  { try { return JSON.parse(SafeStorage.getItem('ao_logins') || '{}'); } catch { return {}; } }
+function saveLogins(l){ SafeStorage.setItem('ao_logins', JSON.stringify(l)); }
+function getUserData(email) {
+  try { return JSON.parse(SafeStorage.getItem('ao_userdata_' + email) || '{}'); } catch { return {}; }
+}
+function setUserData(email, data) { SafeStorage.setItem('ao_userdata_' + email, JSON.stringify(data)); }
+function getBuilds() { try { return JSON.parse(SafeStorage.getItem('ao_builds') || '[]'); } catch { return []; } }
+function saveBuilds(b) { SafeStorage.setItem('ao_builds', JSON.stringify(b)); }
+function getAHKs() { try { return JSON.parse(SafeStorage.getItem('ao_ahk') || '[]'); } catch { return []; } }
+function saveAHKs(a) { SafeStorage.setItem('ao_ahk', JSON.stringify(a)); }
+function getHints() { try { return JSON.parse(SafeStorage.getItem('ao_hints') || '[]'); } catch { return []; } }
+function saveHints(h) { SafeStorage.setItem('ao_hints', JSON.stringify(h)); }
+function getRequests() { try { return JSON.parse(SafeStorage.getItem('ao_requests') || '[]'); } catch { return []; } }
+function saveRequests(r) { SafeStorage.setItem('ao_requests', JSON.stringify(r)); }
+function getSupport() { try { return JSON.parse(SafeStorage.getItem('ao_support') || '[]'); } catch { return []; } }
+function saveSupport(s) { SafeStorage.setItem('ao_support', JSON.stringify(s)); }
+function getStaffCodes() { try { return JSON.parse(SafeStorage.getItem('ao_staff_codes') || '{}'); } catch { return {}; } }
+function saveStaffCodes(c) { SafeStorage.setItem('ao_staff_codes', JSON.stringify(c)); }
+function getBans() { try { return JSON.parse(SafeStorage.getItem('ao_bans') || '{}'); } catch { return {}; } }
+function saveBans(b) { SafeStorage.setItem('ao_bans', JSON.stringify(b)); }
+function adminExists() {
+  const users = getUsers();
+  return Object.values(users).some(u => u.role === 'admin');
+}
+
+// ============================================
+//  ТАБЫ
+// ============================================
+let currentTab = 'login';
+const tabs = document.querySelectorAll('.tab');
+function switchTab(tab) {
+  currentTab = tab;
+  tabs.forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+  if (tab === 'login') {
+    isLoginFlow = true;
+    $('authTitle').textContent = 'Вход';
+    $('authDesc').innerHTML = 'Введи <b>логин и пароль</b>. Затем подтверди капчу.';
+    $('registerExtra').style.display = 'none';
+    $('authBtn').textContent = 'Войти';
+  } else {
+    isLoginFlow = false;
+    $('authTitle').textContent = 'Регистрация';
+    $('authDesc').innerHTML = 'Придумай <b>логин, пароль, ник</b> и укажи почту.';
+    $('registerExtra').style.display = 'block';
+    $('authBtn').textContent = 'Создать аккаунт';
+    updateAdminCodeVisibility();
+  }
+}
+tabs.forEach(t => t.addEventListener('click', () => switchTab(t.dataset.tab)));
+
+function updateAdminCodeVisibility() {
+  const wrap = $('adminCodeWrap'), inp = $('adminCode'), hint = $('adminCodeHint');
+  if (!wrap || !inp || !hint) return;
+  if (adminExists()) { wrap.style.display = 'none'; inp.value = ''; }
+  else { wrap.style.display = 'block'; hint.textContent = 'Оставь пустым для входа как игрок'; hint.className = 'hint'; }
+}
+
+// ============================================
+//  ВАЛИДАЦИЯ
+// ============================================
+const loginInput = $('loginField');
+const passInput  = $('passField');
+const nickInput  = $('nickField');
+const emailInput = $('emailField');
+
+loginInput.addEventListener('input', () => {
+  const v = loginInput.value.trim();
+  if (!v) { loginInput.classList.remove('valid','invalid'); setHint($('loginHint'),'',''); return; }
+  if (v.length >= 3) { loginInput.classList.remove('invalid'); loginInput.classList.add('valid'); setHint($('loginHint'),'✓ Логин подходит','ok'); }
+  else { loginInput.classList.remove('valid'); loginInput.classList.add('invalid'); setHint($('loginHint'),'✗ Минимум 3 символа','error'); }
+});
+passInput.addEventListener('input', () => {
+  const v = passInput.value;
+  if (!v) { passInput.classList.remove('valid','invalid'); setHint($('passHint'),'',''); return; }
+  if (v.length >= 6) { passInput.classList.remove('invalid'); passInput.classList.add('valid'); setHint($('passHint'),'✓ Пароль подходит','ok'); }
+  else { passInput.classList.remove('valid'); passInput.classList.add('invalid'); setHint($('passHint'),'✗ Минимум 6 символов','error'); }
+});
+if (nickInput) nickInput.addEventListener('input', () => {
+  const v = nickInput.value.trim();
+  if (!v) { nickInput.classList.remove('valid','invalid'); setHint($('nickHint'),'',''); return; }
+  if (v.length >= 2 && v.length <= 20) { nickInput.classList.remove('invalid'); nickInput.classList.add('valid'); setHint($('nickHint'),'✓ Ник подходит','ok'); }
+  else { nickInput.classList.remove('valid'); nickInput.classList.add('invalid'); setHint($('nickHint'),'✗ 2–20 символов','error'); }
+});
+emailInput.addEventListener('input', () => {
+  const v = emailInput.value.trim();
+  if (!v) { emailInput.classList.remove('valid','invalid'); setHint($('emailHint'),'',''); return; }
+  if (emailRegex.test(v)) { emailInput.classList.remove('invalid'); emailInput.classList.add('valid'); setHint($('emailHint'),'✓ Корректная почта','ok'); }
+  else { emailInput.classList.remove('valid'); emailInput.classList.add('invalid'); setHint($('emailHint'),'✗ Неверный формат почты','error'); }
+});
+
+// ============================================
+//  КАПЧА
+// ============================================
+function generateCaptcha() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code = '';
+  for (let i = 0; i < 5; i++) code += chars[Math.floor(Math.random() * chars.length)];
+  captchaCode = code; drawCaptcha(code);
+}
+function drawCaptcha(code) {
+  const canvas = $('captchaCanvas'); const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const grad = ctx.createLinearGradient(0,0,W,H);
+  grad.addColorStop(0,'#120a1f'); grad.addColorStop(1,'#1e1035');
+  ctx.fillStyle = grad; ctx.fillRect(0,0,W,H);
+  for (let i = 0; i < 6; i++) {
+    ctx.strokeStyle = `rgba(${180+Math.random()*60|0},${120+Math.random()*80|0},${200+Math.random()*55|0},0.35)`;
+    ctx.lineWidth = Math.random()*1.5+0.5;
+    ctx.beginPath(); ctx.moveTo(Math.random()*W, Math.random()*H); ctx.lineTo(Math.random()*W, Math.random()*H); ctx.stroke();
+  }
+  for (let i = 0; i < 30; i++) {
+    ctx.fillStyle = `rgba(${Math.random()*255|0},${Math.random()*255|0},${Math.random()*255|0},0.3)`;
+    ctx.beginPath(); ctx.arc(Math.random()*W, Math.random()*H, Math.random()*1.5+0.3, 0, Math.PI*2); ctx.fill();
+  }
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const colors = ['#f0c674','#ff4d6d','#b57bff','#4ade80','#ffd700'];
+  for (let i = 0; i < code.length; i++) {
+    ctx.font = `${20+Math.random()*8|0}px 'Courier New', monospace`;
+    ctx.fillStyle = colors[i % colors.length];
+    const x = (W/code.length)*i + (W/code.length)/2 + (Math.random()*6-3);
+    const y = H/2 + (Math.random()*8-4);
+    ctx.save(); ctx.translate(x, y); ctx.rotate(Math.random()*0.4-0.2);
+    ctx.shadowBlur = 6; ctx.shadowColor = colors[i % colors.length];
+    ctx.fillText(code[i], 0, 0); ctx.restore();
+  }
+}
+$('captchaRefresh').addEventListener('click', () => { generateCaptcha(); $('captchaInput').value = ''; setHint($('captchaHint'),'',''); });
+$('captchaCanvas').addEventListener('click', () => { generateCaptcha(); $('captchaInput').value = ''; setHint($('captchaHint'),'',''); });
+
+// ============================================
+//  ВХОД / РЕГИСТРАЦИЯ
+// ============================================
+const authBtn = $('authBtn'); const authMsg = $('authMsg');
+
+authBtn.addEventListener('click', () => {
+  if (authBusy) return; authBusy = true;
+  try {
+    const login = loginInput.value.trim().toLowerCase();
+    const pass  = passInput.value;
+    if (login.length < 3) { showMsg(authMsg, 'Логин слишком короткий', 'error'); return; }
+    if (pass.length < 6) { showMsg(authMsg, 'Пароль слишком короткий', 'error'); return; }
+
+    const users = getUsers(); const logins = getLogins();
+
+    if (isLoginFlow) {
+      const found = Object.entries(users).find(([email, u]) => (u.login || '').toLowerCase() === login);
+      if (!found) { showMsg(authMsg, 'Аккаунт не найден', 'error'); return; }
+      const [email, user] = found;
+      if ((user.pass || '') !== pass) { showMsg(authMsg, 'Неверный пароль', 'error'); return; }
+      const bans = getBans();
+      if (bans[email]) { showMsg(authMsg, '🚫 Аккаунт забанен: ' + (bans[email].reason || 'нарушение'), 'error'); return; }
+      currentLogin = login; currentEmail = email;
+      pendingRole = user.role || 'player';
+      pendingNick = user.nick || email.split('@')[0];
+      pendingPass = pass;
+    } else {
+      const nick = (nickInput?.value || '').trim();
+      const email = emailInput.value.trim().toLowerCase();
+      if (nick.length < 2) { showMsg(authMsg, 'Введи ник (2–20 символов)', 'error'); return; }
+      if (!emailRegex.test(email)) { showMsg(authMsg, 'Введи корректную почту', 'error'); return; }
+      if (logins[login]) { showMsg(authMsg, 'Этот логин уже занят', 'error'); return; }
+      if (users[email])  { showMsg(authMsg, 'Эта почта уже используется', 'error'); return; }
+
+      let adminCode = '';
+      if (!adminExists()) adminCode = $('adminCode').value.trim();
+      if (adminCode) {
+        if (adminCode === ADMIN_SECRET) { pendingRole = 'admin'; setHint($('adminCodeHint'), '✓ Код администратора', 'admin'); }
+        else { showMsg(authMsg, 'Неверный код', 'error'); return; }
+      } else { pendingRole = 'player'; }
+
+      currentLogin = login; currentEmail = email;
+      pendingNick = nick; pendingPass = pass;
+    }
+
+    generateCaptcha();
+    $('captchaInput').value = '';
+    setHint($('captchaHint'), '', '');
+    showStep('stepCaptcha');
+    if (navigator.vibrate) navigator.vibrate(40);
+  } catch (err) {
+    console.error(err);
+    showMsg(authMsg, 'Ошибка: ' + (err.message || 'попробуй ещё раз'), 'error');
+  } finally { authBusy = false; }
+});
+
+// ============================================
+//  ПРОВЕРКА КАПЧИ
+// ============================================
+const captchaInput = $('captchaInput');
+const captchaBtn   = $('captchaBtn');
+const captchaMsg   = $('captchaMsg');
+
+captchaInput.addEventListener('input', () => {
+  const v = captchaInput.value.trim().toUpperCase();
+  if (!v) { setHint($('captchaHint'),'',''); return; }
+  if (v.length === 5) { captchaInput.classList.remove('invalid'); captchaInput.classList.add('valid'); setHint($('captchaHint'),'✓ Нажми «Подтвердить»','ok'); }
+  else { captchaInput.classList.remove('valid'); setHint($('captchaHint'),'Код — 5 символов',''); }
+});
+
+captchaBtn.addEventListener('click', () => {
+  if (captchaBusy) return; captchaBusy = true;
+  try {
+    const entered = captchaInput.value.trim().toUpperCase();
+    if (entered.length !== 5) { showMsg(captchaMsg, 'Введи 5 символов с картинки', 'error'); return; }
+    if (entered !== captchaCode) {
+      showMsg(captchaMsg, 'Неверный код. Попробуй ещё раз.', 'error');
+      captchaInput.classList.add('invalid');
+      if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
+      generateCaptcha(); captchaInput.value = ''; return;
+    }
+
+    const users = getUsers(); const logins = getLogins();
+    if (!users[currentEmail]) {
+      if (pendingRole === 'admin' && adminExists()) pendingRole = 'player';
+      users[currentEmail] = {
+        login: currentLogin, pass: pendingPass, role: pendingRole,
+        nick: pendingNick, created: Date.now(), id: genId(), device: DEVICE_KEY,
+      };
+      saveUsers(users);
+      logins[currentLogin] = currentEmail;
+      saveLogins(logins);
+    } else {
+      users[currentEmail].role = pendingRole;
+      if (pendingNick) users[currentEmail].nick = pendingNick;
+      saveUsers(users);
+    }
+
+    const user = users[currentEmail];
+    if (!user.id) { user.id = genId(); saveUsers(users); }
+
+    currentUser = {
+      email: currentEmail, login: user.login || currentLogin,
+      role: user.role || 'player',
+      nick: user.nick || currentEmail.split('@')[0],
+      id: user.id,
+    };
+
+    SafeStorage.setItem('ao_current', currentEmail);
+    SafeStorage.setItem('ao_login_at', Date.now());
+    pushToCloud();
+
+    if (navigator.vibrate) navigator.vibrate([30, 50, 30]);
+    openMenu();
+  } catch (err) {
+    console.error(err);
+    showMsg(captchaMsg, 'Ошибка: ' + (err.message || 'попробуй ещё раз'), 'error');
+  } finally { captchaBusy = false; }
+});
+
+$('backToAuth').addEventListener('click', () => { showStep('stepAuth'); authMsg.className = 'msg'; });
+
+// ============================================
+//  МЕНЮ / DRAWER
+// ============================================
+function openMenu() {
+  if (!currentUser) return;
+  try {
+    $('userNick').textContent = currentUser.nick;
+    $('userRoleText').textContent = currentUser.login + ' · ' + roleLabel(currentUser.role);
+    const badge = $('roleBadge');
+    badge.textContent = currentUser.role.toUpperCase();
+    badge.className = 'role-badge ' + (currentUser.role === 'admin' ? 'role-admin' : currentUser.role === 'moder' ? 'role-moder' : 'role-player');
+
+    $('drawerNick').textContent = currentUser.nick;
+    $('drawerRole').textContent = roleLabel(currentUser.role);
+    $('drawerAvatar').textContent = currentUser.role === 'admin' ? '👑' : currentUser.role === 'moder' ? '🛡️' : '🎮';
+
+    const isStaff = currentUser.role === 'admin' || currentUser.role === 'moder';
+    const isAdmin = currentUser.role === 'admin';
+    $('staffDrawerSection').style.display = isStaff ? 'block' : 'none';
+    document.querySelectorAll('.staff-drawer').forEach(el => el.style.display = isStaff ? 'flex' : 'none');
+    $('staffManageItem').style.display = isAdmin ? 'flex' : 'none';
+    $('balanceManageItem').style.display = isAdmin ? 'flex' : 'none';
+
+    const data = getUserData(currentUser.email);
+    const balEl = $('balanceValue');
+    if (balEl) balEl.textContent = (data.balance || 0).toLocaleString('ru-RU') + ' ₽';
+
+    if (isStaff) {
+      const pendingReq = getRequests().filter(r => r.status === 'pending').length;
+      const badgeEl = $('requestsBadge');
+      if (badgeEl) {
+        if (pendingReq > 0) { badgeEl.textContent = pendingReq; badgeEl.style.display = 'inline-block'; }
+        else { badgeEl.style.display = 'none'; }
+      }
+      const pendingSup = getSupport().filter(s => s.status === 'open' || s.status === 'review').length;
+      const supEl = $('supportBadge');
+      if (supEl) {
+        if (pendingSup > 0) { supEl.textContent = pendingSup; supEl.style.display = 'inline-block'; }
+        else { supEl.style.display = 'none'; }
+      }
+    }
+
+    $('menuBtn').classList.add('visible');
+    showStep('panelMenu');
+  } catch (err) {
+    console.error('openMenu error:', err);
+    alert('Ошибка открытия меню: ' + err.message);
+  }
+}
+
+const drawer = $('drawer'); const drawerOverlay = $('drawerOverlay');
+function openDrawer() { drawer.classList.add('open'); drawerOverlay.classList.add('open'); }
+function closeDrawer() { drawer.classList.remove('open'); drawerOverlay.classList.remove('open'); }
+
+$('menuBtn').addEventListener('click', openDrawer);
+$('openDrawerBtn')?.addEventListener('click', openDrawer);
+$('drawerClose').addEventListener('click', closeDrawer);
+drawerOverlay.addEventListener('click', closeDrawer);
+$('swipeZone').addEventListener('click', openDrawer);
+
+let touchStartX = 0, touchStartY = 0;
+document.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; touchStartY = e.touches[0].clientY; }, { passive: true });
+document.addEventListener('touchend', e => {
+  if (!currentUser) return;
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  const dy = Math.abs(e.changedTouches[0].clientY - touchStartY);
+  if (dy > 60) return;
+  if (dx > 70 && touchStartX < 60) openDrawer();
+  if (dx < -70 && drawer.classList.contains('open')) closeDrawer();
+}, { passive: true });
+
+document.querySelectorAll('.drawer-item').forEach(item => {
+  item.addEventListener('click', () => {
+    const action = item.dataset.drawer;
+    closeDrawer();
+    setTimeout(() => {
+      if (action === 'logout') { logout(); return; }
+      handleAction(action);
+    }, 250);
+  });
+});
+
+function logout() {
+  SafeStorage.removeItem('ao_current');
+  currentUser = null;
+  loginInput.value = ''; passInput.value = '';
+  if (nickInput) nickInput.value = '';
+  emailInput.value = '';
+  const adminCodeEl = $('adminCode'); if (adminCodeEl) adminCodeEl.value = '';
+  [loginInput, passInput, nickInput, emailInput].forEach(el => el && el.classList.remove('valid', 'invalid'));
+  $('menuBtn').classList.remove('visible');
+  showStep('stepAuth');
+}
+
+document.querySelectorAll('.menu-item').forEach(item => {
+  item.addEventListener('click', () => handleAction(item.dataset.action));
+});
+
+function handleAction(action) {
+  const titleEl = $('contentTitle'); const descEl = $('contentDesc'); const bodyEl = $('contentBody');
+  bodyEl.innerHTML = '';
+
+  switch (action) {
+    case 'home': titleEl.textContent = '🏠 Главная'; descEl.textContent = 'Выбери раздел'; renderHome(bodyEl); break;
+    case 'profile': titleEl.textContent = '👤 Профиль'; descEl.textContent = 'Информация, ID, купленные товары'; renderProfile(bodyEl); break;
+    case 'settings': titleEl.textContent = '⚙️ Настройки'; descEl.textContent = 'Сменить ник или пароль'; renderSettings(bodyEl); break;
+    case 'topup': titleEl.textContent = '💳 Пополнить'; descEl.textContent = 'QR / DonationAlerts / VK Pay'; renderTopup(bodyEl); break;
+    case 'myrequests': titleEl.textContent = '📋 Мои заявки'; descEl.textContent = 'История пополнений'; renderMyRequests(bodyEl); break;
+    case 'faction': titleEl.textContent = '⚔️ Фракции'; descEl.textContent = 'Выбери фракцию'; renderFactions(bodyEl); break;
+    case 'daily': titleEl.textContent = '🎰 Ежедневка'; descEl.textContent = 'Казино: 10–100 ₽ раз в 3 дня'; renderDaily(bodyEl); break;
+    case 'hints': titleEl.textContent = '💡 Подсказки'; descEl.textContent = 'PNG-подсказки. Цена может быть 0 ₽'; renderHintsStore(bodyEl); break;
+    case 'ahk': titleEl.textContent = '⌨️ AHK-скрипты'; descEl.textContent = 'Скрипты от персонала'; renderAHKList(bodyEl); break;
+    case 'builds': titleEl.textContent = '🔧 Самодельные сборки'; descEl.textContent = 'ZIP-сборки'; renderBuildsList(bodyEl); break;
+    case 'support': titleEl.textContent = '🆘 Поддержка'; descEl.textContent = 'Напиши персоналу'; renderSupportForm(bodyEl); break;
+    case 'my-support': titleEl.textContent = '💬 Мои обращения'; descEl.textContent = 'Твои тикеты и ответы персонала'; renderMySupport(bodyEl); break;
+    case 'support-inbox': titleEl.textContent = '📨 Тикеты'; descEl.textContent = 'Обращения от игроков'; renderSupportInbox(bodyEl); break;
+    case 'requests': titleEl.textContent = '💳 Заявки'; descEl.textContent = 'Пополнения от игроков'; renderRequests(bodyEl); break;
+    case 'upload-build': titleEl.textContent = '📦 Загрузить сборку'; descEl.textContent = 'ZIP-файл + цена'; renderUploadForm(bodyEl, 'build'); break;
+    case 'upload-ahk': titleEl.textContent = '📝 Загрузить AHK'; descEl.textContent = 'PNG / код + цена'; renderUploadForm(bodyEl, 'ahk'); break;
+    case 'upload-hint': titleEl.textContent = '💡 Загрузить подсказку'; descEl.textContent = 'PNG + цена (0 = бесплатно)'; renderUploadHintForm(bodyEl); break;
+    case 'card-settings': titleEl.textContent = '🏦 Реквизиты / QR'; descEl.textContent = 'QR-код и ссылки (нужен пароль админа)'; renderPaySettings(bodyEl); break;
+    case 'users': titleEl.textContent = '👥 Пользователи'; descEl.textContent = 'Управление аккаунтами'; renderUsers(bodyEl); break;
+    case 'balance-manage': titleEl.textContent = '💰 Управление балансом'; descEl.textContent = 'Начислить/списать игроку или себе'; renderBalanceManage(bodyEl); break;
+    case 'staff-manage': titleEl.textContent = '👑 Модераторы'; descEl.textContent = 'Назначение и коды'; renderStaffManage(bodyEl); break;
+  }
+  showStep('panelContent');
+}
+$('backToMenu').addEventListener('click', () => { openMenu(); });
+
+// ============================================
+//  ГЛАВНАЯ
+// ============================================
+function renderHome(container) {
+  const sections = [
+    { action: 'ahk',   icon: '⌨️', name: 'AHK',       desc: 'Скрипты' },
+    { action: 'builds',icon: '🔧', name: 'Сборки',    desc: 'ZIP' },
+    { action: 'hints', icon: '💡', name: 'Подсказки', desc: 'PNG товары' },
+    { action: 'faction',icon:'⚔️', name: 'Фракции',   desc: 'ППС/ДПС/ЕСС/ФСИН' },
+    { action: 'daily', icon: '🎰', name: 'Ежедневка', desc: 'Казино' },
+    { action: 'topup', icon: '💳', name: 'Пополнить', desc: 'QR / DA / VK' },
+  ];
+  container.innerHTML = `<div class="menu-grid">${sections.map(s => `
+    <div class="menu-item" data-home-action="${s.action}">
+      <span class="icon">${s.icon}</span>
+      <div class="name">${s.name}</div>
+      <div class="sub">${s.desc}</div>
+    </div>`).join('')}</div>`;
+  container.querySelectorAll('[data-home-action]').forEach(el => {
+    el.addEventListener('click', () => handleAction(el.dataset.homeAction));
+  });
+}
+
+// ============================================
+//  ПРОФИЛЬ
+// ============================================
+function renderProfile(container) {
+  const data = getUserData(currentUser.email);
+  const users = getUsers();
+  const userObj = users[currentUser.email] || {};
+  const purchasedHints = userObj.purchasedHints || [];
+  const purchasedBuilds = userObj.purchasedBuilds || [];
+  const purchasedAHKs = userObj.purchasedAHKs || [];
+
+  const allHints = getHints(), allBuilds = getBuilds(), allAHKs = getAHKs();
+  const boughtHints = purchasedHints.map(id => allHints.find(h => h.id === id)).filter(Boolean);
+  const boughtBuilds = purchasedBuilds.map(id => allBuilds.find(b => b.id === id)).filter(Boolean);
+  const boughtAHKs = purchasedAHKs.map(id => allAHKs.find(a => a.id === id)).filter(Boolean);
+
+  container.innerHTML = `
+    <div class="id-box">
+      <div class="id-label">Личный ID</div>
+      <div class="id-value">${escapeHtml(currentUser.id || '—')}</div>
+    </div>
+    <div class="card-box">
+      <div class="requisite-row"><span class="requisite-label">Ник</span><span class="requisite-value">${escapeHtml(currentUser.nick)}</span></div>
+      <div class="requisite-row"><span class="requisite-label">Логин</span><span class="requisite-value">${escapeHtml(currentUser.login)}</span></div>
+      <div class="requisite-row"><span class="requisite-label">Почта</span><span class="requisite-value">${escapeHtml(currentUser.email)}</span></div>
+      <div class="requisite-row"><span class="requisite-label">Роль</span><span class="requisite-value">${roleLabel(currentUser.role)}</span></div>
+      <div class="requisite-row"><span class="requisite-label">Баланс</span><span class="requisite-value" style="color:#f0c674;">${(data.balance || 0).toLocaleString('ru-RU')} ₽</span></div>
+      <div class="requisite-row"><span class="requisite-label">Фракция</span><span class="requisite-value">${escapeHtml(data.factionName || 'Не выбрана')}</span></div>
+    </div>
+    <button type="button" class="btn secondary" id="openSettingsBtn" style="margin-bottom:16px;">⚙️ Изменить ник / пароль</button>
+    <div class="section-title">🎁 Купленные товары</div>
+    ${boughtHints.length || boughtBuilds.length || boughtAHKs.length ? `
+      ${boughtHints.map(h => `
+        <div class="card-box">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+            <div style="font-size:22px;">💡</div>
+            <div style="flex:1;"><div class="card-box-title">${escapeHtml(h.name)}</div><div class="card-box-desc">Подсказка · ${escapeHtml(h.desc || '')}</div></div>
+          </div>
+          ${h.image ? `<img src="${h.image}" class="preview-png" alt="preview">` : ''}
+          ${h.image ? `<a href="${h.image}" download="${escapeHtml(h.name)}.png" style="display:inline-block;padding:9px 15px;background:linear-gradient(135deg,#4ade80,#22a559);color:#052e14;border-radius:8px;font-size:12px;font-weight:700;text-decoration:none;margin-top:8px;">⬇ Скачать PNG</a>` : ''}
+        </div>`).join('')}
+      ${boughtBuilds.map(b => `
+        <div class="card-box">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+            <div style="font-size:22px;">🔧</div>
+            <div style="flex:1;"><div class="card-box-title">${escapeHtml(b.name)}</div><div class="card-box-desc">Сборка (ZIP) · ${escapeHtml(b.desc || '')}</div></div>
+          </div>
+          ${b.fileName ? `<div style="color:#9a8fb0;font-size:11px;margin-bottom:6px;">📦 ${escapeHtml(b.fileName)}</div>` : ''}
+          ${b.fileData ? `<a href="${b.fileData}" download="${escapeHtml(b.fileName || b.name + '.zip')}" style="display:inline-block;padding:9px 15px;background:linear-gradient(135deg,#4ade80,#22a559);color:#052e14;border-radius:8px;font-size:12px;font-weight:700;text-decoration:none;margin-top:8px;">⬇ Скачать ZIP</a>` : (b.link ? `<a href="${escapeHtml(b.link)}" target="_blank" rel="noopener" style="display:inline-block;padding:9px 15px;background:linear-gradient(135deg,#4ade80,#22a559);color:#052e14;border-radius:8px;font-size:12px;font-weight:700;text-decoration:none;margin-top:8px;">⬇ Скачать</a>` : '')}
+        </div>`).join('')}
+      ${boughtAHKs.map(a => `
+        <div class="card-box">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+            <div style="font-size:22px;">⌨️</div>
+            <div style="flex:1;"><div class="card-box-title">${escapeHtml(a.name)}</div><div class="card-box-desc">AHK · ${escapeHtml(a.desc || '')}</div></div>
+          </div>
+          ${a.image ? `<img src="${a.image}" class="preview-png" alt="preview">` : ''}
+          ${a.code ? `<pre style="background:rgba(5,3,10,0.85);border:1px solid rgba(190,140,255,0.15);border-radius:8px;padding:11px;font-size:11px;color:#c9a8ff;overflow-x:auto;max-height:150px;white-space:pre-wrap;margin-top:9px;">${escapeHtml(a.code)}</pre>` : ''}
+        </div>`).join('')}
+    ` : `<div style="text-align:center;color:#6b5f85;padding:20px 0;font-size:13px;">Пока ничего не куплено.</div>`}
+  `;
+  $('openSettingsBtn').addEventListener('click', () => handleAction('settings'));
+}
+
+// ============================================
+//  НАСТРОЙКИ
+// ============================================
+function renderSettings(container) {
+  container.innerHTML = `
+    <div class="section-title">Смена ника</div>
+    <div class="field"><label>Новый ник</label><input type="text" id="newNick" value="${escapeHtml(currentUser.nick)}" placeholder="Новый ник"></div>
+    <button type="button" class="btn" id="saveNickBtn">Сохранить ник</button>
+    <div class="msg" id="nickMsg"></div>
+    <div class="section-title" style="margin-top:28px;">Смена пароля</div>
+    <div class="field"><label>Старый пароль</label><input type="password" id="oldPass" placeholder="••••••••"></div>
+    <div class="field"><label>Новый пароль</label><input type="password" id="newPass" placeholder="Минимум 6 символов"></div>
+    <button type="button" class="btn" id="savePassBtn">Сменить пароль</button>
+    <div class="msg" id="passMsg"></div>
+  `;
+
+  $('saveNickBtn').addEventListener('click', () => {
+    const nick = $('newNick').value.trim();
+    if (nick.length < 2 || nick.length > 20) { showMsg($('nickMsg'), 'Ник 2–20 символов', 'error'); return; }
+    const users = getUsers();
+    if (users[currentUser.email]) { users[currentUser.email].nick = nick; saveUsers(users); }
+    currentUser.nick = nick; $('drawerNick').textContent = nick;
+    pushToCloud();
+    showMsg($('nickMsg'), '✓ Ник изменён', 'success');
+  });
+
+  $('savePassBtn').addEventListener('click', () => {
+    const oldP = $('oldPass').value; const newP = $('newPass').value;
+    const users = getUsers(); const u = users[currentUser.email];
+    if (!u) { showMsg($('passMsg'), 'Ошибка аккаунта', 'error'); return; }
+    if ((u.pass || '') !== oldP) { showMsg($('passMsg'), 'Неверный старый пароль', 'error'); return; }
+    if (newP.length < 6) { showMsg($('passMsg'), 'Новый пароль минимум 6 символов', 'error'); return; }
+    u.pass = newP; saveUsers(users);
+    $('oldPass').value = ''; $('newPass').value = '';
+    pushToCloud();
+    showMsg($('passMsg'), '✓ Пароль изменён', 'success');
+  });
+}
+
+// ============================================
+//  ПОДСКАЗКИ
+// ============================================
+function renderHintsStore(container) {
+  const hints = getHints();
+  const users = getUsers(); const userObj = users[currentUser.email] || {};
+  const purchased = userObj.purchasedHints || [];
+  const data = getUserData(currentUser.email); const balance = data.balance || 0;
+
+  if (!hints.length) { container.innerHTML = `<div style="text-align:center;color:#6b5f85;padding:30px 0;font-size:13px;">Пока нет подсказок.</div>`; return; }
+
+  container.innerHTML = `
+    <div class="balance-box" style="margin-bottom:14px;">
+      <div class="balance-label">Твой баланс</div>
+      <div class="balance-value">${balance.toLocaleString('ru-RU')} ₽</div>
+    </div>
+    ${hints.map(h => {
+      const bought = purchased.includes(h.id); const price = h.price || 0;
+      return `
+        <div class="card-box">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+            <div style="font-size:22px;">💡</div>
+            <div style="flex:1;"><div class="card-box-title">${escapeHtml(h.name)}</div><div class="card-box-desc">${escapeHtml(h.desc || '')}</div></div>
+            <div style="color:${price === 0 ? '#7ee8a0' : '#f0c674'};font-weight:700;font-size:13px;">${price === 0 ? 'Бесплатно' : price.toLocaleString('ru-RU') + ' ₽'}</div>
+          </div>
+          ${h.image ? `<img src="${h.image}" class="preview-png" alt="preview">` : ''}
+          <div style="margin-top:10px;">
+            ${bought
+              ? `<a href="${h.image || '#'}" download="${escapeHtml(h.name)}.png" style="display:inline-block;padding:9px 15px;background:linear-gradient(135deg,#4ade80,#22a559);color:#052e14;border-radius:8px;font-size:12px;font-weight:700;text-decoration:none;">⬇ Скачать PNG</a>`
+              : price === 0
+                ? `<button class="btn buy-hint-btn" data-id="${h.id}" data-price="0" style="min-height:40px;padding:9px 15px;font-size:12px;">Получить бесплатно</button>`
+                : `<button class="btn buy-hint-btn" data-id="${h.id}" data-price="${price}" style="min-height:40px;padding:9px 15px;font-size:12px;">Купить за ${price.toLocaleString('ru-RU')} ₽</button>`}
+          </div>
+        </div>`;
+    }).join('')}
+    <div class="msg" id="hintsMsg" style="margin-top:14px;"></div>
+  `;
+
+  container.querySelectorAll('.buy-hint-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.id; const price = Number(btn.dataset.price);
+      const msgEl = container.querySelector('#hintsMsg');
+      const d = getUserData(currentUser.email); const bal = d.balance || 0;
+      if (bal < price) { showMsg(msgEl, 'Недостаточно средств', 'error'); return; }
+      d.balance = bal - price; setUserData(currentUser.email, d);
+      const users2 = getUsers(); const u = users2[currentUser.email];
+      if (u) { u.purchasedHints = u.purchasedHints || []; if (!u.purchasedHints.includes(id)) u.purchasedHints.push(id); saveUsers(users2); }
+      pushToCloud();
+      showMsg(msgEl, price === 0 ? '✓ Получено' : '✓ Куплено', 'success');
+      setTimeout(() => renderHintsStore(container), 800);
+    });
+  });
+}
+
+// ============================================
+//  AHK
+// ============================================
+function renderAHKList(container) {
+  const list = getAHKs();
+  const users = getUsers(); const userObj = users[currentUser.email] || {};
+  const purchased = userObj.purchasedAHKs || [];
+  const data = getUserData(currentUser.email); const balance = data.balance || 0;
+
+  if (!list.length) { container.innerHTML = `<div style="text-align:center;color:#6b5f85;padding:30px 0;font-size:13px;">Пока нет AHK-скриптов.</div>`; return; }
+
+  container.innerHTML = `
+    <div class="balance-box" style="margin-bottom:14px;">
+      <div class="balance-label">Твой баланс</div>
+      <div class="balance-value">${balance.toLocaleString('ru-RU')} ₽</div>
+    </div>
+    ${list.map(a => {
+      const bought = purchased.includes(a.id); const price = a.price || 0;
+      return `
+        <div class="card-box">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+            <div style="font-size:22px;">⌨️</div>
+            <div style="flex:1;"><div class="card-box-title">${escapeHtml(a.name)}</div><div class="card-box-desc">${escapeHtml(a.desc || '')}</div></div>
+            <div style="color:${price === 0 ? '#7ee8a0' : '#f0c674'};font-weight:700;font-size:13px;">${price === 0 ? 'Бесплатно' : price.toLocaleString('ru-RU') + ' ₽'}</div>
+          </div>
+          ${bought ? `
+            ${a.image ? `<img src="${a.image}" class="preview-png" alt="preview">` : ''}
+            ${a.code ? `<pre style="background:rgba(5,3,10,0.85);border:1px solid rgba(190,140,255,0.15);border-radius:8px;padding:11px;font-size:11px;color:#c9a8ff;overflow-x:auto;max-height:150px;white-space:pre-wrap;margin-top:9px;">${escapeHtml(a.code)}</pre>` : ''}
+            ${a.image ? `<a href="${a.image}" download="${escapeHtml(a.name)}.png" style="display:inline-block;padding:9px 15px;background:linear-gradient(135deg,#4ade80,#22a559);color:#052e14;border-radius:8px;font-size:12px;font-weight:700;text-decoration:none;margin-top:8px;">⬇ Скачать PNG</a>` : ''}
+            ${a.code ? `<button class="copy-ahk-btn" data-code="${escapeHtml(a.code)}" style="display:inline-block;padding:9px 15px;background:rgba(181,123,255,0.15);color:#d5b8ff;border:1px solid rgba(181,123,255,0.4);border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;margin-top:8px;">📋 Копировать код</button>` : ''}
+          ` : `
+            <div style="margin-top:10px;">
+              ${price === 0
+                ? `<button class="btn buy-ahk-btn" data-id="${a.id}" data-price="0" style="min-height:40px;padding:9px 15px;font-size:12px;">Получить бесплатно</button>`
+                : `<button class="btn buy-ahk-btn" data-id="${a.id}" data-price="${price}" style="min-height:40px;padding:9px 15px;font-size:12px;">Купить за ${price.toLocaleString('ru-RU')} ₽</button>`}
+            </div>
+          `}
+        </div>`;
+    }).join('')}
+    <div class="msg" id="ahkMsg" style="margin-top:14px;"></div>
+  `;
+
+  container.querySelectorAll('.buy-ahk-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.id; const price = Number(btn.dataset.price);
+      const msgEl = container.querySelector('#ahkMsg');
+      const d = getUserData(currentUser.email); const bal = d.balance || 0;
+      if (bal < price) { showMsg(msgEl, 'Недостаточно средств', 'error'); return; }
+      d.balance = bal - price; setUserData(currentUser.email, d);
+      const users2 = getUsers(); const u = users2[currentUser.email];
+      if (u) { u.purchasedAHKs = u.purchasedAHKs || []; if (!u.purchasedAHKs.includes(id)) u.purchasedAHKs.push(id); saveUsers(users2); }
+      pushToCloud();
+      showMsg(msgEl, price === 0 ? '✓ Получено' : '✓ Куплено', 'success');
+      setTimeout(() => renderAHKList(container), 800);
+    });
+  });
+
+  container.querySelectorAll('.copy-ahk-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      navigator.clipboard.writeText(btn.dataset.code).then(() => {
+        showMsg(container.querySelector('#ahkMsg'), '✓ Код скопирован', 'success');
+      });
+    });
+  });
+}
+
+// ============================================
+//  СБОРКИ (ZIP)
+// ============================================
+function renderBuildsList(container) {
+  const list = getBuilds();
+  const users = getUsers(); const userObj = users[currentUser.email] || {};
+  const purchased = userObj.purchasedBuilds || [];
+  const data = getUserData(currentUser.email); const balance = data.balance || 0;
+
+  if (!list.length) { container.innerHTML = `<div style="text-align:center;color:#6b5f85;padding:30px 0;font-size:13px;">Пока нет сборок.</div>`; return; }
+
+  container.innerHTML = `
+    <div class="balance-box" style="margin-bottom:14px;">
+      <div class="balance-label">Твой баланс</div>
+      <div class="balance-value">${balance.toLocaleString('ru-RU')} ₽</div>
+    </div>
+    ${list.map(b => {
+      const bought = purchased.includes(b.id); const price = b.price || 0;
+      return `
+        <div class="card-box">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+            <div style="font-size:22px;">🔧</div>
+            <div style="flex:1;"><div class="card-box-title">${escapeHtml(b.name)}</div><div class="card-box-desc">${escapeHtml(b.desc || '')}</div></div>
+            <div style="color:${price === 0 ? '#7ee8a0' : '#f0c674'};font-weight:700;font-size:13px;">${price === 0 ? 'Бесплатно' : price.toLocaleString('ru-RU') + ' ₽'}</div>
+          </div>
+          ${bought ? `
+            ${b.fileName ? `<div style="color:#9a8fb0;font-size:11px;margin-bottom:6px;">📦 ${escapeHtml(b.fileName)}</div>` : ''}
+            ${b.fileData ? `<a href="${b.fileData}" download="${escapeHtml(b.fileName || b.name + '.zip')}" style="display:inline-block;padding:9px 15px;background:linear-gradient(135deg,#4ade80,#22a559);color:#052e14;border-radius:8px;font-size:12px;font-weight:700;text-decoration:none;">⬇ Скачать ZIP</a>` : (b.link ? `<a href="${escapeHtml(b.link)}" target="_blank" rel="noopener" style="display:inline-block;padding:9px 15px;background:linear-gradient(135deg,#4ade80,#22a559);color:#052e14;border-radius:8px;font-size:12px;font-weight:700;text-decoration:none;">⬇ Скачать</a>` : '')}
+          ` : `
+            <div style="margin-top:10px;">
+              ${price === 0
+                ? `<button class="btn buy-build-btn" data-id="${b.id}" data-price="0" style="min-height:40px;padding:9px 15px;font-size:12px;">Получить бесплатно</button>`
+                : `<button class="btn buy-build-btn" data-id="${b.id}" data-price="${price}" style="min-height:40px;padding:9px 15px;font-size:12px;">Купить за ${price.toLocaleString('ru-RU')} ₽</button>`}
+            </div>
+          `}
+        </div>`;
+    }).join('')}
+    <div class="msg" id="buildsMsg" style="margin-top:14px;"></div>
+  `;
+
+  container.querySelectorAll('.buy-build-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.id; const price = Number(btn.dataset.price);
+      const msgEl = container.querySelector('#buildsMsg');
+      const d = getUserData(currentUser.email); const bal = d.balance || 0;
+      if (bal < price) { showMsg(msgEl, 'Недостаточно средств', 'error'); return; }
+      d.balance = bal - price; setUserData(currentUser.email, d);
+      const users2 = getUsers(); const u = users2[currentUser.email];
+      if (u) { u.purchasedBuilds = u.purchasedBuilds || []; if (!u.purchasedBuilds.includes(id)) u.purchasedBuilds.push(id); saveUsers(users2); }
+      pushToCloud();
+      showMsg(msgEl, price === 0 ? '✓ Получено' : '✓ Куплено', 'success');
+      setTimeout(() => renderBuildsList(container), 800);
+    });
+  });
+}
+
+// ============================================
+//  ПОДДЕРЖКА: форма
+// ============================================
+function renderSupportForm(container) {
+  container.innerHTML = `
+    <div class="field"><label>Тема</label><input type="text" id="supSubject" placeholder="Кратко о проблеме"></div>
+    <div class="field"><label>Сообщение</label><textarea id="supMessage" class="admin-form" placeholder="Опиши проблему..."></textarea></div>
+    <button type="button" class="btn" id="supSendBtn">Отправить</button>
+    <div class="msg" id="supMsg"></div>
+    <button type="button" class="btn-link" id="goMySupport" style="width:100%;text-align:center;">💬 Мои обращения →</button>
+  `;
+  $('goMySupport').addEventListener('click', () => handleAction('my-support'));
+  $('supSendBtn').addEventListener('click', () => {
+    const subject = $('supSubject').value.trim();
+    const message = $('supMessage').value.trim();
+    if (!subject || !message) { showMsg($('supMsg'), 'Заполни тему и сообщение', 'error'); return; }
+    const support = getSupport();
+    support.push({
+      id: 'sup_' + Date.now() + '_' + Math.floor(Math.random()*1000),
+      from: currentUser.email, fromNick: currentUser.nick,
+      subject, message, status: 'open', created: Date.now(),
+      replies: [],
+    });
+    saveSupport(support); pushToCloud();
+    showMsg($('supMsg'), '✓ Сообщение отправлено персоналу. Ответы смотри в «Мои обращения».', 'success');
+    $('supSubject').value = ''; $('supMessage').value = '';
+  });
+}
+
+// ============================================
+//  ПОДДЕРЖКА: МОИ ОБРАЩЕНИЯ (игрок видит ответы и может отвечать)
+// ============================================
+function renderMySupport(container) {
+  const all = getSupport()
+    .filter(s => s.from === currentUser.email)
+    .sort((a, b) => b.created - a.created);
+
+  if (!all.length) {
+    container.innerHTML = `
+      <div style="text-align:center;color:#6b5f85;padding:30px 0;font-size:13px;">У тебя пока нет обращений.</div>
+      <button type="button" class="btn" id="newTicketBtn">Написать в поддержку</button>
+    `;
+    $('newTicketBtn')?.addEventListener('click', () => handleAction('support'));
+    return;
+  }
+
+  const statusLabels = {
+    open: '⏳ Открыто', review: '🔍 На рассмотрении',
+    approved: '✅ Одобрено', rejected: '❌ Отказано', closed: '✓ Закрыто',
+  };
+
+  container.innerHTML = all.map(s => `
+    <div class="request-item ${s.status === 'open' ? 'pending' : s.status === 'approved' ? 'approved' : s.status === 'rejected' ? 'rejected' : ''}">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <div style="color:#f0c674;font-size:14px;font-weight:700;">${escapeHtml(s.subject)}</div>
+        <div style="font-size:11px;color:${s.status==='approved'?'#7ee8a0':s.status==='rejected'?'#ff8b97':s.status==='review'?'#f0c674':'#9a8fb0'};">${statusLabels[s.status] || s.status}</div>
+      </div>
+      <div style="color:#c9a8ff;font-size:12px;line-height:1.5;background:rgba(5,3,10,0.6);padding:10px;border-radius:8px;">${escapeHtml(s.message)}</div>
+
+      ${(s.replies || []).length ? `
+        <div style="margin-top:10px;">
+          ${s.replies.map(r => `
+            <div style="background:${r.by === currentUser.email ? 'rgba(181,123,255,0.08)' : 'rgba(240,198,116,0.06)'};border-left:3px solid ${r.by === currentUser.email ? '#b57bff' : '#f0c674'};padding:8px 10px;border-radius:6px;margin-bottom:6px;">
+              <div style="color:${r.by === currentUser.email ? '#d5b8ff' : '#f0c674'};font-size:11px;font-weight:600;margin-bottom:3px;">${r.by === currentUser.email ? 'Ты' : 'Персонал'}</div>
+              <div style="color:#fff;font-size:12px;line-height:1.5;">${escapeHtml(r.text)}</div>
+              <div style="color:#6b5f85;font-size:10px;margin-top:4px;">${new Date(r.at).toLocaleString('ru-RU')}</div>
+            </div>
+          `).join('')}
+        </div>
+      ` : `<div style="color:#6b5f85;font-size:11px;margin-top:8px;">Ответа пока нет. Жди ответа персонала.</div>`}
+
+      <div style="color:#6b5f85;font-size:11px;margin-top:8px;">Создано: ${new Date(s.created).toLocaleString('ru-RU')}</div>
+
+      ${s.status === 'closed' ? `<div style="color:#7ee8a0;font-size:12px;margin-top:8px;">✓ Тикет закрыт</div>` : `
+        <div class="field" style="margin-top:12px;">
+          <textarea class="admin-form" data-my-reply="${s.id}" placeholder="Написать ответ..." style="min-height:70px;font-size:13px;"></textarea>
+        </div>
+        <div class="request-actions">
+          <button class="btn my-reply-btn" data-id="${s.id}" style="background:linear-gradient(135deg,#b57bff,#7c3aed);color:#fff;">Ответить</button>
+        </div>
+      `}
+    </div>
+  `).join('') + `<div class="msg" id="mySupMsg" style="margin-top:14px;"></div>
+    <button type="button" class="btn secondary" id="newTicketBtn" style="margin-top:10px;">Новое обращение</button>`;
+
+  $('newTicketBtn')?.addEventListener('click', () => handleAction('support'));
+
+  container.querySelectorAll('.my-reply-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.id;
+      const ta = container.querySelector(`textarea[data-my-reply="${id}"]`);
+      const text = (ta?.value || '').trim();
+      if (!text) { showMsg(container.querySelector('#mySupMsg'), 'Введи текст ответа', 'error'); return; }
+      const sup = getSupport();
+      const item = sup.find(x => x.id === id);
+      if (!item) return;
+      item.replies = item.replies || [];
+      item.replies.push({ text, at: Date.now(), by: currentUser.email, fromPlayer: true });
+      if (item.status === 'approved' || item.status === 'rejected') item.status = 'review';
+      saveSupport(sup); pushToCloud();
+      showMsg(container.querySelector('#mySupMsg'), '✓ Ответ отправлен', 'success');
+      setTimeout(() => renderMySupport(container), 600);
+    });
+  });
+}
+
+// ============================================
+//  ПЕРСОНАЛ: ТИКЕТЫ
+// ============================================
+function renderSupportInbox(container) {
+  const list = getSupport().sort((a,b) => b.created - a.created);
+  if (!list.length) { container.innerHTML = `<div style="text-align:center;color:#6b5f85;padding:30px 0;font-size:13px;">Обращений нет.</div>`; return; }
+
+  const statusLabels = {
+    open: '⏳ Открыто', review: '🔍 На рассмотрении',
+    approved: '✅ Одобрено', rejected: '❌ Отказано', closed: '✓ Закрыто',
+  };
+
+  container.innerHTML = list.map(s => `
+    <div class="request-item ${s.status === 'open' ? 'pending' : s.status === 'approved' ? 'approved' : s.status === 'rejected' ? 'rejected' : ''}" data-id="${s.id}">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <div style="color:#f0c674;font-size:14px;font-weight:700;">${escapeHtml(s.subject)}</div>
+        <div style="font-size:11px;color:${s.status==='approved'?'#7ee8a0':s.status==='rejected'?'#ff8b97':s.status==='review'?'#f0c674':'#9a8fb0'};">${statusLabels[s.status] || s.status}</div>
+      </div>
+      <div style="color:#fff;font-size:12px;margin-bottom:6px;">👤 ${escapeHtml(s.fromNick)} (${escapeHtml(s.from)})</div>
+      <div style="color:#c9a8ff;font-size:12px;line-height:1.5;background:rgba(5,3,10,0.6);padding:10px;border-radius:8px;">${escapeHtml(s.message)}</div>
+
+      ${(s.replies || []).length ? `
+        <div style="margin-top:10px;">
+          ${s.replies.map(r => `
+            <div style="background:${r.fromPlayer ? 'rgba(181,123,255,0.08)' : 'rgba(240,198,116,0.06)'};border-left:3px solid ${r.fromPlayer ? '#b57bff' : '#f0c674'};padding:8px 10px;border-radius:6px;margin-bottom:6px;">
+              <div style="color:${r.fromPlayer ? '#d5b8ff' : '#f0c674'};font-size:11px;font-weight:600;margin-bottom:3px;">${r.fromPlayer ? 'Игрок' : 'Персонал'}</div>
+              <div style="color:#fff;font-size:12px;line-height:1.5;">${escapeHtml(r.text)}</div>
+              <div style="color:#6b5f85;font-size:10px;margin-top:4px;">${new Date(r.at).toLocaleString('ru-RU')}</div>
+            </div>
+          `).join('')}
+        </div>
+      ` : ''}
+
+      <div style="color:#6b5f85;font-size:11px;margin-top:8px;">${new Date(s.created).toLocaleString('ru-RU')}</div>
+
+      <div class="field" style="margin-top:12px;">
+        <textarea class="admin-form" data-reply="${s.id}" placeholder="Ответ игроку..." style="min-height:70px;font-size:13px;"></textarea>
+      </div>
+      <div class="request-actions">
+        <button class="btn send-reply-btn" data-id="${s.id}" style="background:linear-gradient(135deg,#b57bff,#7c3aed);color:#fff;">Ответить</button>
+        <button class="btn success set-status-btn" data-id="${s.id}" data-status="approved">✅ Одобрено</button>
+        <button class="btn warn set-status-btn" data-id="${s.id}" data-status="review">🔍 Рассмотрение</button>
+        <button class="btn danger set-status-btn" data-id="${s.id}" data-status="rejected">❌ Отказано</button>
+      </div>
+    </div>
+  `).join('') + `<div class="msg" id="supInboxMsg" style="margin-top:14px;"></div>`;
+
+  container.querySelectorAll('.send-reply-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.id;
+      const ta = container.querySelector(`textarea[data-reply="${id}"]`);
+      const text = (ta?.value || '').trim();
+      if (!text) { showMsg(container.querySelector('#supInboxMsg'), 'Введи текст ответа', 'error'); return; }
+      const sup = getSupport(); const item = sup.find(x => x.id === id);
+      if (!item) return;
+      item.replies = item.replies || [];
+      item.replies.push({ text, at: Date.now(), by: currentUser.email, fromPlayer: false });
+      if (item.status === 'open') item.status = 'review';
+      saveSupport(sup); pushToCloud();
+      showMsg(container.querySelector('#supInboxMsg'), '✓ Ответ отправлен', 'success');
+      setTimeout(() => renderSupportInbox(container), 600);
+    });
+  });
+
+  container.querySelectorAll('.set-status-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.id; const status = btn.dataset.status;
+      const sup = getSupport(); const item = sup.find(x => x.id === id);
+      if (!item) return;
+      item.status = status; item.processedAt = Date.now(); item.processedBy = currentUser.email;
+      saveSupport(sup); pushToCloud();
+      showMsg(container.querySelector('#supInboxMsg'), '✓ Статус изменён', 'success');
+      setTimeout(() => renderSupportInbox(container), 600);
+    });
+  });
+}
+
+// ============================================
+//  ЕЖЕДНЕВКА
+// ============================================
+function renderDaily(container) {
+  const data = getUserData(currentUser.email);
+  const now = Date.now();
+  const cooldown = 3 * 24 * 60 * 60 * 1000;
+  const last = data.lastDaily || 0;
+  const canSpin = now - last >= cooldown;
+
+  let remainText = '';
+  if (!canSpin) {
+    const left = cooldown - (now - last);
+    const d = Math.floor(left / 86400000);
+    const h = Math.floor((left % 86400000) / 3600000);
+    const m = Math.floor((left % 3600000) / 60000);
+    remainText = `Следующее вращение через ${d}д ${h}ч ${m}м`;
+  }
+
+  container.innerHTML = `
+    <div class="tree">🎁</div>
+    <div style="text-align:center;margin-bottom:10px;">
+      <div class="casino-wheel" id="casinoWheel">🎁</div>
+      <div style="color:#9a8fb0;font-size:12px;margin-top:8px;">${canSpin ? 'Нажми кнопку и испытай удачу!' : remainText}</div>
+    </div>
+    <button type="button" class="btn" id="spinBtn" ${canSpin ? '' : 'disabled'}>${canSpin ? 'Крутить' : 'Уже крутил'}</button>
+    <div class="msg" id="dailyMsg"></div>
+    <div style="margin-top:14px;font-size:11px;color:#6b5f85;line-height:1.6;">
+      🎲 <b>Шансы:</b><br>
+      10 ₽ — 40% · 20 ₽ — 25% · 30 ₽ — 15% · 50 ₽ — 10% · 75 ₽ — 7% · 100 ₽ — 3%
+    </div>
+  `;
+
+  $('spinBtn').addEventListener('click', () => {
+    if (!canSpin) return;
+    const wheel = $('casinoWheel');
+    wheel.classList.add('spinning');
+    setTimeout(() => {
+      wheel.classList.remove('spinning');
+      const roll = Math.random() * 100;
+      let amount = 10;
+      if (roll < 40) amount = 10;
+      else if (roll < 65) amount = 20;
+      else if (roll < 80) amount = 30;
+      else if (roll < 90) amount = 50;
+      else if (roll < 97) amount = 75;
+      else amount = 100;
+
+      const d = getUserData(currentUser.email);
+      d.balance = (d.balance || 0) + amount;
+      d.lastDaily = Date.now();
+      setUserData(currentUser.email, d); pushToCloud();
+      wheel.textContent = amount + '₽';
+      showMsg($('dailyMsg'), `🎉 Выпало ${amount} ₽!`, 'success');
+      if (navigator.vibrate) navigator.vibrate([40, 60, 40]);
+      setTimeout(() => renderDaily(container), 1500);
+    }, 1200);
+  });
+}
+
+// ============================================
+//  ПОПОЛНЕНИЕ
+// ============================================
+function renderTopup(container) {
+  const pay = getPay();
+  container.innerHTML = `
+    <div class="field">
+      <label>Сумма пополнения (₽)</label>
+      <input type="number" id="topupAmount" inputmode="numeric" min="1" step="1" placeholder="Введи сумму">
+      <div class="hint" id="topupAmountHint"></div>
+    </div>
+    <div class="quick-amounts">
+      <div class="quick-amount" data-amount="100">100 ₽</div>
+      <div class="quick-amount" data-amount="500">500 ₽</div>
+      <div class="quick-amount" data-amount="1000">1 000 ₽</div>
+      <div class="quick-amount" data-amount="5000">5 000 ₽</div>
+    </div>
+
+    <div class="section-title">Способы оплаты</div>
+
+    ${pay.qrImage ? `
+      <div class="card-box" style="text-align:center;">
+        <div class="card-box-title">📱 ${escapeHtml(pay.qrLabel || 'QR-код')}</div>
+        <img src="${pay.qrImage}" class="qr-preview" alt="QR">
+        <div class="card-box-desc" style="margin-top:8px;">Отсканируй QR в банковском приложении</div>
+      </div>
+    ` : ''}
+
+    ${pay.daLink ? `
+      <a href="${escapeHtml(pay.daLink)}" target="_blank" rel="noopener" style="display:block;text-decoration:none;margin-bottom:11px;">
+        <div class="card-box" style="cursor:pointer;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div style="font-size:28px;">🟠</div>
+            <div style="flex:1;">
+              <div class="card-box-title">DonationAlerts</div>
+              <div class="card-box-desc">Перейти к оплате</div>
+            </div>
+            <div style="color:#f0c674;font-size:20px;">→</div>
+          </div>
+        </div>
+      </a>
+    ` : ''}
+
+    ${pay.vkLink ? `
+      <a href="${escapeHtml(pay.vkLink)}" target="_blank" rel="noopener" style="display:block;text-decoration:none;margin-bottom:11px;">
+        <div class="card-box" style="cursor:pointer;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div style="font-size:28px;">🔵</div>
+            <div style="flex:1;">
+              <div class="card-box-title">VK Pay</div>
+              <div class="card-box-desc">Перейти к оплате</div>
+            </div>
+            <div style="color:#f0c674;font-size:20px;">→</div>
+          </div>
+        </div>
+      </a>
+    ` : ''}
+
+    ${!pay.qrImage && !pay.daLink && !pay.vkLink ? `
+      <div style="text-align:center;color:#6b5f85;padding:20px 0;font-size:13px;">Админ ещё не настроил способы оплаты.</div>
+    ` : ''}
+
+    <div class="msg info show" style="margin:16px 0 12px;">
+      ⚠️ ${escapeHtml(pay.note || DEFAULT_PAY.note)}
+    </div>
+    <button type="button" class="btn" id="topupSubmit">Я перевёл — отправить заявку</button>
+    <div class="msg" id="topupMsg"></div>
+  `;
+
+  const amountInput = $('topupAmount');
+  container.querySelectorAll('.quick-amount').forEach(el => {
+    el.addEventListener('click', () => {
+      amountInput.value = el.dataset.amount;
+      amountInput.dispatchEvent(new Event('input'));
+    });
+  });
+
+  amountInput.addEventListener('input', () => {
+    const v = Number(amountInput.value);
+    const hint = $('topupAmountHint');
+    if (!amountInput.value) { setHint(hint, '', ''); return; }
+    if (v > 0 && Number.isInteger(v)) setHint(hint, `✓ Будет зачислено ${v.toLocaleString('ru-RU')} ₽`, 'ok');
+    else setHint(hint, '✗ Введи положительное целое число', 'error');
+  });
+
+  $('topupSubmit').addEventListener('click', () => {
+    const amount = Number(amountInput.value);
+    const msgEl = $('topupMsg');
+    if (!amount || amount <= 0 || !Number.isInteger(amount)) { showMsg(msgEl, 'Введи корректную сумму', 'error'); return; }
+    if (amount > 1000000) { showMsg(msgEl, 'Слишком большая сумма', 'error'); return; }
+
+    const requests = getRequests();
+    requests.push({
+      id: 'req_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+      email: currentUser.email, nick: currentUser.nick,
+      amount, status: 'pending', created: Date.now(),
+      method: pay.qrImage ? 'QR' : (pay.daLink ? 'DA' : (pay.vkLink ? 'VK' : '—')),
+    });
+    saveRequests(requests); pushToCloud();
+    showMsg(msgEl, `✓ Заявка на ${amount.toLocaleString('ru-RU')} ₽ отправлена.`, 'success');
+    if (navigator.vibrate) navigator.vibrate([30, 50, 30]);
+    setTimeout(() => handleAction('topup'), 2000);
+  });
+}
+
+function renderMyRequests(container) {
+  const all = getRequests().filter(r => r.email === currentUser.email);
+  if (!all.length) { container.innerHTML = `<div style="text-align:center;color:#6b5f85;padding:30px 0;font-size:13px;">Заявок пока нет.</div>`; return; }
+  all.sort((a, b) => b.created - a.created);
+  const statusLabels = { pending: '⏳ Ожидает', approved: '✅ Подтверждено', rejected: '❌ Отклонено' };
+  container.innerHTML = all.map(r => `
+    <div class="request-item ${r.status}">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <div style="color:#f0c674;font-size:16px;font-weight:700;">${r.amount.toLocaleString('ru-RU')} ₽</div>
+        <div style="font-size:11px;color:#9a8fb0;">${statusLabels[r.status]}</div>
+      </div>
+      <div style="color:#6b5f85;font-size:11px;">${new Date(r.created).toLocaleString('ru-RU')}</div>
+    </div>
+  `).join('');
+}
+
+// ============================================
+//  ПЕРСОНАЛ: ЗАЯВКИ
+// ============================================
+function renderRequests(container) {
+  const all = getRequests(); all.sort((a, b) => b.created - a.created);
+  const pending = all.filter(r => r.status === 'pending');
+  const processed = all.filter(r => r.status !== 'pending');
+
+  container.innerHTML = `
+    ${pending.length ? `
+      <div class="section-title">⏳ Ожидают (${pending.length})</div>
+      ${pending.map(r => `
+        <div class="request-item pending" data-id="${r.id}">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <div style="color:#f0c674;font-size:16px;font-weight:700;">${r.amount.toLocaleString('ru-RU')} ₽</div>
+            <div style="font-size:11px;color:#9a8fb0;">${new Date(r.created).toLocaleString('ru-RU')}</div>
+          </div>
+          <div style="color:#fff;font-size:13px;margin-bottom:4px;">👤 ${escapeHtml(r.nick || r.email)}</div>
+          <div style="color:#6b5f85;font-size:11px;">💳 ${escapeHtml(r.method || '—')}</div>
+          <div class="request-actions">
+            <button class="btn approve-btn" data-id="${r.id}" style="background:linear-gradient(135deg,#4ade80,#22a559);color:#052e14;">Подтвердить</button>
+            <button class="btn secondary reject-btn" data-id="${r.id}">Отклонить</button>
+          </div>
+        </div>
+      `).join('')}
+    ` : `<div style="text-align:center;color:#6b5f85;padding:20px 0;font-size:13px;">Нет ожидающих заявок.</div>`}
+
+    ${processed.length ? `
+      <div class="section-title">Обработанные</div>
+      ${processed.slice(0, 20).map(r => `
+        <div class="request-item ${r.status === 'approved' ? 'approved' : 'rejected'}">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <div style="color:#fff;font-size:14px;font-weight:600;">${r.amount.toLocaleString('ru-RU')} ₽</div>
+            <div style="font-size:11px;color:${r.status === 'approved' ? '#7ee8a0' : '#ff8b97'};">${r.status === 'approved' ? '✅' : '❌'}</div>
+          </div>
+          <div style="color:#6b5f85;font-size:11px;">${escapeHtml(r.email)} · ${new Date(r.created).toLocaleString('ru-RU')}</div>
+        </div>
+      `).join('')}
+    ` : ''}
+    <div class="msg" id="reqMsg" style="margin-top:14px;"></div>
+  `;
+
+  container.querySelectorAll('.approve-btn').forEach(btn => {
+    btn.addEventListener('click', () => processRequest(btn.dataset.id, 'approved', container));
+  });
+  container.querySelectorAll('.reject-btn').forEach(btn => {
+    btn.addEventListener('click', () => processRequest(btn.dataset.id, 'rejected', container));
+  });
+}
+
+function processRequest(id, status, container) {
+  const requests = getRequests(); const req = requests.find(r => r.id === id);
+  if (!req) return;
+  if (status === 'approved') {
+    const data = getUserData(req.email);
+    data.balance = (data.balance || 0) + req.amount;
+    data.topups = data.topups || [];
+    data.topups.push({ amount: req.amount, at: Date.now(), id: req.id });
+    setUserData(req.email, data);
+  }
+  req.status = status; req.processedAt = Date.now();
+  saveRequests(requests); pushToCloud();
+  const msgEl = container.querySelector('#reqMsg');
+  if (msgEl) showMsg(msgEl, status === 'approved'
+    ? `✓ Зачислено ${req.amount.toLocaleString('ru-RU')} ₽ → ${req.email}`
+    : `Отклонено ${req.amount.toLocaleString('ru-RU')} ₽ → ${req.email}`,
+    status === 'approved' ? 'success' : 'error');
+  if (navigator.vibrate) navigator.vibrate(40);
+  setTimeout(() => renderRequests(container), 1000);
+}
+
+// ============================================
+//  АДМИН: РЕКВИЗИТЫ / QR (пароль админа)
+// ============================================
+function renderPaySettings(container) {
+  if (currentUser.role !== 'admin') {
+    container.innerHTML = `<div style="text-align:center;color:#6b5f85;padding:30px 0;font-size:13px;">Только для администратора.</div>`;
+    return;
+  }
+  const pay = getPay();
+
+  container.innerHTML = `
+    <div class="msg info show" style="margin-bottom:14px;">🔒 Для изменения реквизитов введи код админа</div>
+    <div class="field"><label>Код админа</label><input type="password" id="payAdminPass" placeholder="Код админа"></div>
+    <button type="button" class="btn" id="payUnlockBtn">Разблокировать</button>
+    <div class="msg" id="payUnlockMsg"></div>
+
+    <div id="payEditor" style="display:none; margin-top:20px;">
+      <div class="section-title">QR-код</div>
+      <div class="field"><label>Подпись к QR</label><input type="text" id="qrLabel" value="${escapeHtml(pay.qrLabel || '')}" placeholder="QR-код для перевода"></div>
+      <div class="field">
+        <label>Файл QR (PNG/JPG)</label>
+        <input type="file" id="qrFile" accept="image/png,image/jpeg">
+        <div class="hint" id="qrFileHint">${pay.qrImage ? '✓ QR уже загружен' : 'Загрузи изображение QR'}</div>
+        <div id="qrPreviewWrap">${pay.qrImage ? `<img src="${pay.qrImage}" class="qr-preview" alt="QR">` : ''}</div>
+      </div>
+      <div class="section-title">Ссылки</div>
+      <div class="field"><label>DonationAlerts</label><input type="text" id="daLink" value="${escapeHtml(pay.daLink || '')}" placeholder="https://www.donationalerts.com/r/..."></div>
+      <div class="field"><label>VK Pay</label><input type="text" id="vkLink" value="${escapeHtml(pay.vkLink || '')}" placeholder="https://vk.com/..."></div>
+      <div class="field"><label>Примечание</label><input type="text" id="payNote" value="${escapeHtml(pay.note || '')}" placeholder="Текст для игроков"></div>
+      <button type="button" class="btn" id="paySaveBtn">Сохранить</button>
+      <button type="button" class="btn danger" id="payClearBtn" style="margin-top:10px;">Удалить QR</button>
+      <div class="msg" id="payMsg"></div>
+    </div>
+  `;
+
+  let qrData = pay.qrImage || ''; let unlocked = false;
+
+  $('payUnlockBtn').addEventListener('click', () => {
+    const pass = $('payAdminPass').value;
+    if (pass === ADMIN_SECRET) {
+      unlocked = true;
+      $('payEditor').style.display = 'block';
+      $('payUnlockMsg').className = 'msg show success';
+      $('payUnlockMsg').textContent = '✓ Доступ открыт';
+      $('payAdminPass').value = '';
+    } else { showMsg($('payUnlockMsg'), 'Неверный код', 'error'); }
+  });
+
+  $('qrFile').addEventListener('change', e => {
+    const file = e.target.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      qrData = reader.result;
+      setHint($('qrFileHint'), '✓ QR загружен', 'ok');
+      $('qrPreviewWrap').innerHTML = `<img src="${qrData}" class="qr-preview" alt="QR">`;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  $('paySaveBtn').addEventListener('click', () => {
+    if (!unlocked) return;
+    const p = {
+      qrImage: qrData,
+      qrLabel: $('qrLabel').value.trim() || 'QR-код для перевода',
+      daLink: $('daLink').value.trim(),
+      vkLink: $('vkLink').value.trim(),
+      note: $('payNote').value.trim() || DEFAULT_PAY.note,
+    };
+    savePay(p); pushToCloud();
+    showMsg($('payMsg'), '✓ Реквизиты сохранены', 'success');
+  });
+
+  $('payClearBtn').addEventListener('click', () => {
+    if (!unlocked) return;
+    qrData = ''; $('qrPreviewWrap').innerHTML = '';
+    setHint($('qrFileHint'), 'QR удалён — не забудь сохранить', '');
+    const p = getPay(); p.qrImage = ''; savePay(p); pushToCloud();
+    showMsg($('payMsg'), '✓ QR удалён', 'success');
+  });
+}
+
+// ============================================
+//  ФРАКЦИИ
+// ============================================
+function renderFactions(container) {
+  const factions = [
+    { id: 'pps',  name: 'ППС',  icon: '👮', desc: 'Патрульно-постовая служба' },
+    { id: 'dps',  name: 'ДПС',  icon: '🚓', desc: 'Дорожно-патрульная служба' },
+    { id: 'ess',  name: 'ЕСС',  icon: '🛡️', desc: 'Единая служба спасения' },
+    { id: 'fsin', name: 'ФСИН', icon: '🏢', desc: 'Федеральная служба исполнения наказаний' },
+  ];
+  const data = getUserData(currentUser.email); const current = data.faction || 'pps';
+  container.innerHTML = `
+    <div style="display:grid;gap:9px;">
+      ${factions.map(f => `
+        <div class="faction-item" data-id="${f.id}" data-name="${f.name}"
+          style="display:flex;align-items:center;gap:12px;background:${f.id === current ? 'rgba(240,198,116,0.1)' : 'rgba(10,6,18,0.7)'};
+          border:1px solid ${f.id === current ? 'rgba(240,198,116,0.6)' : 'rgba(190,140,255,0.18)'};border-radius:14px;padding:15px;cursor:pointer;transition:all 0.25s;">
+          <div style="font-size:24px;">${f.icon}</div>
+          <div style="flex:1;"><div style="color:#fff;font-size:14px;font-weight:600;">${f.name}</div><div style="color:#9a8fb0;font-size:11px;">${f.desc}</div></div>
+          ${f.id === current ? '<div style="color:#f0c674;font-size:12px;font-weight:700;">✓</div>' : ''}
+        </div>
+      `).join('')}
+    </div>
+    <div class="msg" id="factionMsg" style="margin-top:14px;"></div>
+  `;
+  container.querySelectorAll('.faction-item').forEach(el => {
+    el.addEventListener('click', () => {
+      const id = el.dataset.id, name = el.dataset.name;
+      const d = getUserData(currentUser.email);
+      d.faction = id; d.factionName = name; setUserData(currentUser.email, d);
+      pushToCloud();
+      renderFactions(container);
+      const msgEl = container.querySelector('#factionMsg');
+      setTimeout(() => showMsg(msgEl, `✓ Фракция: ${name}`, 'success'), 50);
+    });
+  });
+}
+
+// ============================================
+//  ЗАГРУЗКА: СБОРКА / AHK
+// ============================================
+function renderUploadForm(container, type) {
+  const isBuild = type === 'build';
+  container.innerHTML = `
+    <div class="field"><label>Название</label><input type="text" id="upName" placeholder="Название"></div>
+    <div class="field"><label>Описание</label><input type="text" id="upDesc" placeholder="Короткое описание"></div>
+    <div class="field">
+      <label>Цена (₽, 0 = бесплатно)</label>
+      <input type="number" id="upPrice" min="0" step="1" value="0" placeholder="0">
+      <div class="hint">Если 0 — игрок получит бесплатно</div>
+    </div>
+    ${isBuild ? `
+      <div class="field">
+        <label>ZIP-файл сборки</label>
+        <input type="file" id="upFile" accept=".zip,application/zip">
+        <div class="hint" id="upFileHint">Загрузи ZIP-архив</div>
+        <div id="upPreviewWrap"></div>
+      </div>
+      <div class="field">
+        <label>Ссылка на скачивание (опционально)</label>
+        <input type="text" id="upLink" placeholder="https://...">
+      </div>
+    ` : `
+      <div class="field">
+        <label>PNG-превью (опционально)</label>
+        <input type="file" id="upFile" accept="image/png">
+        <div class="hint" id="upFileHint">PNG с картинкой скрипта</div>
+        <div id="upPreviewWrap"></div>
+      </div>
+      <div class="field">
+        <label>Код AHK</label>
+        <textarea id="upCode" placeholder="; AutoHotkey v1.1&#10;F1::&#10;Send, {F2}&#10;Return"></textarea>
+      </div>
+    `}
+    <button type="button" class="btn" id="upSubmit">Загрузить</button>
+    <div class="msg" id="upMsg"></div>
+  `;
+
+  let imageData = ''; let fileData = ''; let fileName = '';
+
+  $('upFile').addEventListener('change', e => {
+    const file = e.target.files[0]; if (!file) return;
+    if (isBuild) {
+      if (!file.name.toLowerCase().endsWith('.zip')) { showMsg($('upMsg'), 'Только ZIP-файл', 'error'); e.target.value = ''; return; }
+      fileName = file.name;
+      const reader = new FileReader();
+      reader.onload = () => {
+        fileData = reader.result;
+        setHint($('upFileHint'), '✓ ZIP: ' + file.name + ' (' + (file.size / 1024).toFixed(1) + ' КБ)', 'ok');
+        $('upPreviewWrap').innerHTML = `<div style="margin-top:10px;padding:12px;background:rgba(74,222,128,0.1);border:1px solid rgba(74,222,128,0.35);border-radius:10px;color:#7ee8a0;font-size:13px;text-align:center;">📦 ${escapeHtml(file.name)} · ${(file.size / 1024).toFixed(1)} КБ</div>`;
+      };
+      reader.readAsDataURL(file);
+    } else {
+      if (file.type !== 'image/png') { showMsg($('upMsg'), 'Только PNG', 'error'); e.target.value = ''; return; }
+      const reader = new FileReader();
+      reader.onload = () => {
+        imageData = reader.result;
+        setHint($('upFileHint'), '✓ Файл: ' + file.name, 'ok');
+        $('upPreviewWrap').innerHTML = `<img src="${imageData}" class="preview-png" alt="preview">`;
+      };
+      reader.readAsDataURL(file);
+    }
+  });
+
+  $('upSubmit').addEventListener('click', () => {
+    const name = $('upName').value.trim();
+    const desc = $('upDesc').value.trim();
+    const price = Number($('upPrice').value) || 0;
+    const msgEl = $('upMsg');
+    if (!name) { showMsg(msgEl, 'Введи название', 'error'); return; }
+    if (price < 0 || !Number.isInteger(price)) { showMsg(msgEl, 'Цена ≥ 0', 'error'); return; }
+
+    if (isBuild) {
+      const link = $('upLink').value.trim();
+      if (!fileData && !link) { showMsg(msgEl, 'Загрузи ZIP-файл или укажи ссылку', 'error'); return; }
+      const list = getBuilds();
+      list.push({ id: 'build_' + Date.now() + '_' + Math.floor(Math.random()*1000), name, desc, price, link, fileData, fileName, by: currentUser.email, at: Date.now() });
+      saveBuilds(list); pushToCloud();
+    } else {
+      const code = $('upCode').value.trim();
+      if (!code && !imageData) { showMsg(msgEl, 'Добавь код или PNG', 'error'); return; }
+      const list = getAHKs();
+      list.push({ id: 'ahk_' + Date.now() + '_' + Math.floor(Math.random()*1000), name, desc, price, code, image: imageData, by: currentUser.email, at: Date.now() });
+      saveAHKs(list); pushToCloud();
+    }
+    showMsg(msgEl, `✓ Загружено: ${name}`, 'success');
+    setTimeout(() => handleAction('upload-' + type), 800);
+  });
+}
+
+// ============================================
+//  ЗАГРУЗКА ПОДСКАЗКИ
+// ============================================
+function renderUploadHintForm(container) {
+  container.innerHTML = `
+    <div class="field"><label>Название</label><input type="text" id="hintName" placeholder="Название подсказки"></div>
+    <div class="field"><label>Описание</label><input type="text" id="hintDesc" placeholder="Короткое описание"></div>
+    <div class="field">
+      <label>Цена (₽, 0 = бесплатно)</label>
+      <input type="number" id="hintPrice" min="0" step="1" value="0" placeholder="0">
+      <div class="hint">Если 0 — игрок получит бесплатно</div>
+    </div>
+    <div class="field">
+      <label>Файл подсказки (PNG)</label>
+      <input type="file" id="hintFile" accept="image/png">
+      <div class="hint" id="hintFileHint">Выбери PNG-файл</div>
+      <div id="hintPreviewWrap"></div>
+    </div>
+    <button type="button" class="btn" id="hintSubmit">Загрузить подсказку</button>
+    <div class="msg" id="hintMsg"></div>
+  `;
+
+  let imageData = '';
+  $('hintFile').addEventListener('change', e => {
+    const file = e.target.files[0]; if (!file) return;
+    if (file.type !== 'image/png') { showMsg($('hintMsg'), 'Только PNG', 'error'); e.target.value = ''; return; }
+    const reader = new FileReader();
+    reader.onload = () => {
+      imageData = reader.result;
+      setHint($('hintFileHint'), '✓ Файл: ' + file.name, 'ok');
+      $('hintPreviewWrap').innerHTML = `<img src="${imageData}" class="preview-png" alt="preview">`;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  $('hintSubmit').addEventListener('click', () => {
+    const name = $('hintName').value.trim();
+    const desc = $('hintDesc').value.trim();
+    const price = Number($('hintPrice').value) || 0;
+    const msgEl = $('hintMsg');
+    if (!name) { showMsg(msgEl, 'Введи название', 'error'); return; }
+    if (!imageData) { showMsg(msgEl, 'Загрузи PNG-файл', 'error'); return; }
+    if (price < 0 || !Number.isInteger(price)) { showMsg(msgEl, 'Цена ≥ 0', 'error'); return; }
+
+    const list = getHints();
+    list.push({ id: 'hint_' + Date.now() + '_' + Math.floor(Math.random()*1000), name, desc, price, image: imageData, by: currentUser.email, at: Date.now() });
+    saveHints(list); pushToCloud();
+    showMsg(msgEl, `✓ Подсказка «${name}» загружена${price === 0 ? ' (бесплатно)' : ' за ' + price + ' ₽'}`, 'success');
+    setTimeout(() => handleAction('upload-hint'), 800);
+  });
+}
+
+// ============================================
+//  УПРАВЛЕНИЕ ПОЛЬЗОВАТЕЛЯМИ
+// ============================================
+function renderUsers(container) {
+  const users = getUsers();
+  const entries = Object.entries(users);
+  const bans = getBans();
+  const isAdmin = currentUser.role === 'admin';
+
+  if (!entries.length) { container.innerHTML = `<div style="text-align:center;color:#6b5f85;padding:30px 0;font-size:13px;">Пользователей пока нет.</div>`; return; }
+
+  container.innerHTML = `<div style="display:grid;gap:11px;" id="usersList"></div><div class="msg" id="usersMsg" style="margin-top:14px;"></div>`;
+  const listEl = $('usersList');
+
+  entries.forEach(([email, u]) => {
+    const d = getUserData(email);
+    const isBanned = !!bans[email];
+    const canManage = isAdmin || (currentUser.role === 'moder' && u.role === 'player');
+
+    const card = document.createElement('div');
+    card.className = 'card-box';
+    card.innerHTML = `
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+        <div style="font-size:22px;">${u.role === 'admin' ? '👑' : u.role === 'moder' ? '🛡️' : isBanned ? '🚫' : '🎮'}</div>
+        <div style="flex:1;min-width:0;">
+          <div style="color:#fff;font-size:14px;font-weight:600;word-break:break-all;">${escapeHtml(u.nick || email)}</div>
+          <div style="color:#9a8fb0;font-size:11px;">${escapeHtml(u.login || '—')} · ID: ${escapeHtml(u.id || '—')}</div>
+          <div style="color:#9a8fb0;font-size:11px;">${(d.balance || 0).toLocaleString('ru-RU')} ₽</div>
+        </div>
+        <span class="role-badge ${isBanned ? 'role-banned' : u.role === 'admin' ? 'role-admin' : u.role === 'moder' ? 'role-moder' : 'role-player'}" style="font-size:10px;">${isBanned ? 'BANNED' : (u.role || 'player').toUpperCase()}</span>
+      </div>
+      ${canManage ? `
+        <div style="display:flex;gap:7px;flex-wrap:wrap;">
+          ${isBanned
+            ? `<button class="btn unban-btn" data-email="${escapeHtml(email)}" style="flex:1;min-height:38px;padding:9px 11px;font-size:12px;margin:0;background:linear-gradient(135deg,#4ade80,#22a559);color:#052e14;">Разбанить</button>`
+            : `<button class="btn ban-btn" data-email="${escapeHtml(email)}" style="flex:1;min-height:38px;padding:9px 11px;font-size:12px;margin:0;background:linear-gradient(135deg,#ff6b7a,#c93448);color:#fff;">Забанить</button>`}
+          ${isAdmin && u.role !== 'admin' ? `
+            ${u.role === 'moder'
+              ? `<button class="btn demote-btn" data-email="${escapeHtml(email)}" style="flex:1;min-height:38px;padding:9px 11px;font-size:12px;margin:0;background:rgba(181,123,255,0.15);color:#d5b8ff;border:1px solid rgba(181,123,255,0.35);">Снять модера</button>`
+              : `<button class="btn promote-btn" data-email="${escapeHtml(email)}" style="flex:1;min-height:38px;padding:9px 11px;font-size:12px;margin:0;background:linear-gradient(135deg,#f0c674,#d4a24c);color:#120a1f;">Сделать модером</button>`}
+          ` : ''}
+        </div>
+      ` : `<div style="color:#6b5f85;font-size:11px;">Нет прав на управление</div>`}
+    `;
+    listEl.appendChild(card);
+  });
+
+  const msgEl = $('usersMsg');
+
+  listEl.querySelectorAll('.ban-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const email = btn.dataset.email;
+      const reason = prompt('Причина бана:', 'Нарушение правил');
+      if (reason === null) return;
+      const bans2 = getBans();
+      bans2[email] = { reason: reason || 'Нарушение правил', at: Date.now(), by: currentUser.email };
+      saveBans(bans2); pushToCloud();
+      showMsg(msgEl, `🚫 Забанен: ${email}`, 'success');
+      setTimeout(() => renderUsers(container), 600);
+    });
+  });
+  listEl.querySelectorAll('.unban-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const email = btn.dataset.email;
+      const bans2 = getBans(); delete bans2[email]; saveBans(bans2); pushToCloud();
+      showMsg(msgEl, `✓ Разбанен: ${email}`, 'success');
+      setTimeout(() => renderUsers(container), 600);
+    });
+  });
+  listEl.querySelectorAll('.promote-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const email = btn.dataset.email;
+      const users2 = getUsers(); if (!users2[email]) return;
+      users2[email].role = 'moder'; saveUsers(users2);
+      const codes = getStaffCodes(); if (!codes[email]) { codes[email] = generateStaffCode('MODER'); saveStaffCodes(codes); }
+      pushToCloud();
+      showMsg(msgEl, `✓ ${users2[email].nick || email} теперь модер. Код: ${codes[email]}`, 'success');
+      setTimeout(() => renderUsers(container), 600);
+    });
+  });
+  listEl.querySelectorAll('.demote-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const email = btn.dataset.email;
+      const users2 = getUsers(); if (!users2[email]) return;
+      users2[email].role = 'player'; saveUsers(users2);
+      const codes = getStaffCodes(); delete codes[email]; saveStaffCodes(codes);
+      pushToCloud();
+      showMsg(msgEl, `✓ ${users2[email].nick || email} снят с должности`, 'success');
+      setTimeout(() => renderUsers(container), 600);
+    });
+  });
+}
+
+// ============================================
+//  УПРАВЛЕНИЕ БАЛАНСОМ (только админ)
+// ============================================
+function renderBalanceManage(container) {
+  if (currentUser.role !== 'admin') {
+    container.innerHTML = `<div style="text-align:center;color:#6b5f85;padding:30px 0;font-size:13px;">Только для администратора.</div>`;
+    return;
+  }
+  const users = getUsers(); const entries = Object.entries(users);
+
+  container.innerHTML = `
+    <div class="section-title">💰 Выбрать пользователя</div>
+    <div class="field">
+      <label>Пользователь</label>
+      <select id="balUser">
+        <option value="">— Выбери игрока —</option>
+        ${entries.map(([email, u]) => {
+          const d = getUserData(email);
+          const isMe = email === currentUser.email;
+          return `<option value="${escapeHtml(email)}">${escapeHtml(u.nick || email)}${isMe ? ' (ты)' : ''} — ${(d.balance || 0).toLocaleString('ru-RU')} ₽</option>`;
+        }).join('')}
+      </select>
+    </div>
+    <div class="field"><label>Сумма (₽)</label><input type="number" id="balAmount" min="1" step="1" placeholder="Введи сумму"></div>
+    <div style="display:flex;gap:8px;">
+      <button type="button" class="btn success" id="balAddBtn" style="flex:1;">+ Начислить</button>
+      <button type="button" class="btn danger" id="balTakeBtn" style="flex:1;">− Списать</button>
+    </div>
+    <div class="msg" id="balMsg"></div>
+    <div class="section-title" style="margin-top:22px;">📋 Все пользователи</div>
+    <div style="display:grid;gap:9px;">
+      ${entries.map(([email, u]) => {
+        const d = getUserData(email);
+        return `
+          <div class="card-box">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div style="font-size:20px;">${u.role === 'admin' ? '👑' : u.role === 'moder' ? '🛡️' : '🎮'}</div>
+              <div style="flex:1;min-width:0;">
+                <div style="color:#fff;font-size:13px;font-weight:600;word-break:break-all;">${escapeHtml(u.nick || email)}${email === currentUser.email ? ' <span style="color:#f0c674;">(ты)</span>' : ''}</div>
+                <div style="color:#9a8fb0;font-size:11px;">${escapeHtml(email)} · ${(d.balance || 0).toLocaleString('ru-RU')} ₽</div>
+              </div>
+            </div>
+          </div>`;
+      }).join('')}
+    </div>
+  `;
+
+  $('balAddBtn').addEventListener('click', () => {
+    const email = $('balUser').value;
+    const amount = Number($('balAmount').value);
+    const msgEl = $('balMsg');
+    if (!email) { showMsg(msgEl, 'Выбери пользователя', 'error'); return; }
+    if (!amount || amount <= 0 || !Number.isInteger(amount)) { showMsg(msgEl, 'Введи корректную сумму', 'error'); return; }
+    const d = getUserData(email); d.balance = (d.balance || 0) + amount; setUserData(email, d); pushToCloud();
+    showMsg(msgEl, `✓ +${amount.toLocaleString('ru-RU')} ₽ → ${email}`, 'success');
+    setTimeout(() => renderBalanceManage(container), 700);
+  });
+  $('balTakeBtn').addEventListener('click', () => {
+    const email = $('balUser').value;
+    const amount = Number($('balAmount').value);
+    const msgEl = $('balMsg');
+    if (!email) { showMsg(msgEl, 'Выбери пользователя', 'error'); return; }
+    if (!amount || amount <= 0 || !Number.isInteger(amount)) { showMsg(msgEl, 'Введи корректную сумму', 'error'); return; }
+    const d = getUserData(email);
+    if ((d.balance || 0) < amount) { showMsg(msgEl, 'Недостаточно средств у пользователя', 'error'); return; }
+    d.balance = (d.balance || 0) - amount; setUserData(email, d); pushToCloud();
+    showMsg(msgEl, `✓ −${amount.toLocaleString('ru-RU')} ₽ → ${email}`, 'success');
+    setTimeout(() => renderBalanceManage(container), 700);
+  });
+}
+
+// ============================================
+//  УПРАВЛЕНИЕ МОДЕРАТОРАМИ (только админ)
+// ============================================
+function renderStaffManage(container) {
+  if (currentUser.role !== 'admin') {
+    container.innerHTML = `<div style="text-align:center;color:#6b5f85;padding:30px 0;font-size:13px;">Только для администратора.</div>`;
+    return;
+  }
+  const users = getUsers(); const codes = getStaffCodes();
+  const moders = Object.entries(users).filter(([email, u]) => u.role === 'moder');
+
+  container.innerHTML = `
+    <div class="section-title">👑 Персональные коды модераторов</div>
+    ${moders.length ? moders.map(([email, u]) => {
+      const code = codes[email] || '—';
+      return `
+        <div class="card-box">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+            <div style="font-size:22px;">🛡️</div>
+            <div style="flex:1;min-width:0;">
+              <div style="color:#fff;font-size:14px;font-weight:600;">${escapeHtml(u.nick || email)}</div>
+              <div style="color:#9a8fb0;font-size:11px;">${escapeHtml(email)}</div>
+            </div>
+          </div>
+          <div class="requisite-row" style="border-bottom:none;padding:4px 0;">
+            <span class="requisite-label">Код доступа</span>
+            <span class="requisite-value" style="color:#f0c674;">
+              <span class="staff-code">${escapeHtml(code)}</span>
+              <button class="copy-btn" data-copy="${escapeHtml(code)}">Копировать</button>
+            </span>
+          </div>
+          <div class="request-actions" style="margin-top:10px;">
+            <button class="btn regen-code-btn" data-email="${escapeHtml(email)}" style="background:linear-gradient(135deg,#f0c674,#d4a24c);color:#120a1f;">Новый код</button>
+            <button class="btn danger revoke-btn" data-email="${escapeHtml(email)}">Снять роль</button>
+          </div>
+        </div>`;
+    }).join('') : `<div style="text-align:center;color:#6b5f85;padding:20px 0;font-size:13px;">Модераторов пока нет.</div>`}
+    <div class="section-title">📝 Назначить нового модера</div>
+    <div class="field">
+      <label>Почта пользователя</label>
+      <input type="email" id="newModerEmail" placeholder="user@amazing.online">
+    </div>
+    <button type="button" class="btn" id="appointModerBtn">Назначить и сгенерировать код</button>
+    <div class="msg" id="staffMsg" style="margin-top:14px;"></div>
+  `;
+
+  container.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      navigator.clipboard.writeText(btn.dataset.copy).then(() => {
+        const old = btn.textContent; btn.textContent = '✓';
+        setTimeout(() => btn.textContent = old, 1200);
+      });
+    });
+  });
+  container.querySelectorAll('.regen-code-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const email = btn.dataset.email;
+      const codes2 = getStaffCodes(); codes2[email] = generateStaffCode('MODER'); saveStaffCodes(codes2); pushToCloud();
+      showMsg($('staffMsg'), `✓ Новый код для ${email}: ${codes2[email]}`, 'success');
+      setTimeout(() => renderStaffManage(container), 600);
+    });
+  });
+  container.querySelectorAll('.revoke-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const email = btn.dataset.email;
+      const users2 = getUsers(); if (!users2[email]) return;
+      users2[email].role = 'player'; saveUsers(users2);
+      const codes2 = getStaffCodes(); delete codes2[email]; saveStaffCodes(codes2); pushToCloud();
+      showMsg($('staffMsg'), `✓ ${email} снят с должности`, 'success');
+      setTimeout(() => renderStaffManage(container), 600);
+    });
+  });
+  $('appointModerBtn').addEventListener('click', () => {
+    const email = $('newModerEmail').value.trim().toLowerCase();
+    if (!email) { showMsg($('staffMsg'), 'Введи почту', 'error'); return; }
+    const users2 = getUsers();
+    if (!users2[email]) { showMsg($('staffMsg'), 'Пользователь не найден', 'error'); return; }
+    if (users2[email].role === 'admin') { showMsg($('staffMsg'), 'Это администратор', 'error'); return; }
+    users2[email].role = 'moder'; saveUsers(users2);
+    const codes2 = getStaffCodes(); codes2[email] = generateStaffCode('MODER'); saveStaffCodes(codes2); pushToCloud();
+    showMsg($('staffMsg'), `✓ ${email} назначен модером. Код: ${codes2[email]}`, 'success');
+    setTimeout(() => renderStaffManage(container), 600);
+  });
+}
+
+// ============================================
+//  АВТО-ВХОД
+// ============================================
+window.addEventListener('DOMContentLoaded', async () => {
+  await pullFromCloud(); // подтянуть облако (если включено)
+  try {
+    const saved = SafeStorage.getItem('ao_current');
+    const at = Number(SafeStorage.getItem('ao_login_at') || 0);
+    const fresh = Date.now() - at < 7 * 24 * 60 * 60 * 1000;
+    if (saved && fresh) {
+      const users = getUsers(); const u = users[saved];
+      if (u) {
+        currentUser = {
+          email: saved, login: u.login || '',
+          role: u.role || 'player',
+          nick: u.nick || saved.split('@')[0],
+          id: u.id || genId(),
+        };
+        if (!u.id) { u.id = currentUser.id; users[saved] = u; saveUsers(users); }
+        openMenu();
+      }
+    }
+    updateAdminCodeVisibility();
+  } catch (e) { console.error('Auto-login error:', e); }
+});
+
+document.querySelectorAll('input').forEach(inp => {
+  inp.addEventListener('focus', () => {
+    setTimeout(() => inp.scrollIntoView({ behavior:'smooth', block:'center' }), 300);
+  });
+});
+document.querySelectorAll('input').forEach(inp => {
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const parent = inp.closest('.step, .panel');
+      if (parent) { const btn = parent.querySelector('.btn'); if (btn) btn.click(); }
+    }
+  });
+});
+</script>
+</body>
+</html>
